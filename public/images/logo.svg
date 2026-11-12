@@ -1,0 +1,51 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E9D29A"/>
+      <stop offset="50%" stop-color="#D4AF6A"/>
+      <stop offset="100%" stop-color="#B8964F"/>
+    </linearGradient>
+  </defs>
+
+  <g fill="url(#gold)">
+
+    <!-- TOP DIAMOND (refined symmetry) -->
+    <path d="
+      M256 100
+      C262 112, 270 128, 284 150
+      C270 172, 262 188, 256 200
+      C250 188, 242 172, 228 150
+      C242 128, 250 112, 256 100
+      Z
+    "/>
+
+    <!-- MIDDLE SHAPE (more sculpted curve) -->
+    <path d="
+      M198 232
+      C215 248, 232 262, 248 270
+      C252 272, 260 272, 264 270
+      C280 262, 297 248, 314 232
+
+      C310 255, 300 275, 285 292
+      C275 302, 265 308, 256 312
+      C247 308, 237 302, 227 292
+      C212 275, 202 255, 198 232
+      Z
+    "/>
+
+    <!-- BOTTOM MAIN SHAPE (deep refined crown form) -->
+    <path d="
+      M130 290
+      C165 310, 205 335, 240 355
+      C248 360, 264 360, 272 355
+      C307 335, 347 310, 382 290
+
+      C370 325, 350 360, 320 395
+      C300 415, 278 432, 256 450
+      C234 432, 212 415, 192 395
+      C162 360, 142 325, 130 290
+      Z
+    "/>
+
+  </g>
+</svg>
