@@ -52,17 +52,17 @@
                                 <div class="flex items-center gap-1.5 font-medium">{{ \Carbon\Carbon::parse($booking->check_in)->format('M d') }} — {{ \Carbon\Carbon::parse($booking->check_out)->format('M d') }}</div>
                                 <div class="text-xs text-on-surface-variant mt-0.5">{{ \Carbon\Carbon::parse($booking->check_in)->diffInDays(\Carbon\Carbon::parse($booking->check_out)) ?: 1 }} Nights</div>
                             </td>
-                            <td class="px-8 py-6">
+                            <td class="px-8 py-6 whitespace-nowrap">
                                 @if($booking->status === 'confirmed')
-                                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-secondary-container text-on-secondary-container">Confirmed</span>
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-secondary-container text-on-secondary-container">Confirmed</span>
                                 @elseif($booking->status === 'pending_payment')
-                                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-tertiary-fixed text-on-tertiary-fixed-variant">Pending Payment</span>
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-tertiary-fixed text-on-tertiary-fixed-variant">Pending Payment</span>
                                 @elseif($booking->status === 'checked_in')
-                                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary text-on-primary">Checked In</span>
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-primary text-on-primary">Checked In</span>
                                 @elseif($booking->status === 'checked_out')
-                                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-container-highest text-on-surface-variant">Checked Out</span>
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-surface-container-highest text-on-surface-variant">Checked Out</span>
                                 @else
-                                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-on-surface-variant">{{ str_replace('_', ' ', $booking->status) }}</span>
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-surface-container-high text-on-surface-variant">{{ str_replace('_', ' ', $booking->status) }}</span>
                                 @endif
                             </td>
                             <td class="px-8 py-6 text-right">

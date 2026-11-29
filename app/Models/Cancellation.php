@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cancellation extends Model
 {
+    const STATUS_PENDING = 'pending';
+    const STATUS_SUCCESS = 'success';
+
     protected $guarded = [];
 
     protected $casts = [
@@ -40,18 +43,16 @@ class Cancellation extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function isSubmitted(): bool  { return $this->status === 'submitted'; }
-    public function isApproved(): bool   { return $this->status === 'approved'; }
-    public function isRejected(): bool   { return $this->status === 'rejected'; }
+    public function isPending(): bool   { return in_array($this->status, ['pending', 'submitted']); }
+    public function isSuccess(): bool   { return in_array($this->status, ['success', 'approved']); }
 
-    public function scopeSubmitted($query)
+    public function scopePending($query)
     {
-        return $query->where('status', 'submitted');
+        return $query->whereIn('status', ['pending', 'submitted']);
     }
 
-    public function scopeApproved($query)
+    public function scopeSuccess($query)
     {
-        return $query->where('status', 'approved');
+        return $query->whereIn('status', ['success', 'approved']);
     }
 }
-

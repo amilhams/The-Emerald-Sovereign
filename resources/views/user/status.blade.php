@@ -38,19 +38,38 @@
         </script>
     </div>
     @else
+    @php
+        $latestCancellation = $booking->cancellations()->latest()->first();
+        $latestRefund = $booking->refunds()->latest()->first();
+        $isCancelled = $booking->isCancelled() || ($latestCancellation && in_array($latestCancellation->status, ['pending', 'success', 'submitted', 'approved']));
+        $isCancellationSuccess = $latestCancellation && in_array($latestCancellation->status, ['success', 'approved']);
+        $isRefundDone = ($latestRefund && $latestRefund->status === 'success') || $isCancellationSuccess;
+        $isRefundSubmitted = ($latestRefund && in_array($latestRefund->status, ['submitted', 'processing', 'pending'])) && !$isRefundDone;
+        
+        // Menentukan step dan progres dinamis
+        if ($isRefundDone || ($isCancelled && (!$latestRefund || $isCancellationSuccess))) {
+            $progressPercent = 100;
+        } elseif ($isRefundSubmitted || ($latestCancellation && in_array($latestCancellation->status, ['pending', 'submitted']))) {
+            $progressPercent = 65;
+        } elseif ($booking->isCheckedOut()) {
+            $progressPercent = 100;
+        } elseif ($booking->isCheckedIn()) {
+            $progressPercent = 65;
+        } elseif ($booking->isConfirmed()) {
+            $progressPercent = 35;
+        } else {
+            $progressPercent = 10;
+        }
+    @endphp
+
     <div class="bg-surface-container-lowest rounded-xl shadow-[0_20px_40px_rgba(8,39,23,0.04)] overflow-hidden">
-        @if($booking->isCancelled() || $booking->isExpired())
+        @if($booking->isExpired())
         <div class="p-8 md:p-16 text-center bg-error-container/10">
             <div class="w-24 h-24 bg-error text-surface rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-error/20">
                 <span class="material-symbols-outlined text-[48px]">cancel</span>
             </div>
-            @if($booking->isExpired())
             <h2 class="font-headline text-3xl font-extrabold text-error mb-4">Booking Expired</h2>
             <p class="text-on-surface-variant max-w-lg mx-auto mb-10 text-lg">Batas waktu pembayaran reservasi Anda telah kedaluwarsa.</p>
-            @else
-            <h2 class="font-headline text-3xl font-extrabold text-error mb-4">Booking Cancelled</h2>
-            <p class="text-on-surface-variant max-w-lg mx-auto mb-10 text-lg">Reservasi Anda telah dibatalkan.</p>
-            @endif
             <a href="/rooms" class="bg-primary text-on-primary px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:opacity-90 transition-opacity shadow-lg">Book Again</a>
         </div>
         @else 
@@ -63,9 +82,23 @@
                 <div>
                     <div class="flex items-center gap-3 mb-1">
                         <h2 class="font-headline text-xl font-bold">{{ $booking->room->roomType->name ?? $booking->room->name ?? 'Room' }}</h2>
-                        <span class="inline-flex items-center rounded-full bg-secondary-container px-3 py-1 text-xs font-bold tracking-wider uppercase text-on-secondary-container">
-                            {{ str_replace('_', ' ', $booking->status) }}
-                        </span>
+                        @if($isRefundDone)
+                            <span class="inline-flex items-center rounded-full bg-secondary-container px-3 py-1 text-xs font-bold tracking-wider uppercase text-on-secondary-container">
+                                Refund Selesai
+                            </span>
+                        @elseif($isRefundSubmitted)
+                            <span class="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-3 py-1 text-xs font-bold tracking-wider uppercase">
+                                Proses Refund
+                            </span>
+                        @elseif($isCancelled)
+                            <span class="inline-flex items-center rounded-full bg-error-container text-error px-3 py-1 text-xs font-bold tracking-wider uppercase">
+                                Booking Cancelled
+                            </span>
+                        @else
+                            <span class="inline-flex items-center rounded-full bg-secondary-container px-3 py-1 text-xs font-bold tracking-wider uppercase text-on-secondary-container">
+                                {{ str_replace('_', ' ', $booking->status) }}
+                            </span>
+                        @endif
                     </div>
                     <p class="text-on-surface-variant text-sm font-medium">
                         Reservation #{{ $booking->booking_code }} • Room {{ $booking->room->room_number ?? '-' }} • 
@@ -92,41 +125,85 @@
             </div>
         </div>
         
-        <!-- Step Indicator -->
-        <div class="px-8 md:px-10 py-12 bg-surface-container-low">
-            <div class="relative">
-                <div class="absolute top-5 left-0 w-full h-0.5 bg-outline-variant/30"></div>
-                <div class="absolute top-5 left-0 h-0.5 bg-primary transition-all duration-1000" style="width: {{ $booking->isCheckedOut() ? '100%' : ($booking->isCheckedIn() ? '75%' : ($booking->isConfirmed() ? '50%' : '15%')) }}"></div>
-                <div class="relative flex justify-between">
-                    <!-- Step 1 -->
-                    <div class="flex flex-col items-center">
-                        <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
-                            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        <!-- Step Indicator / Progress Bar Responsive -->
+        <div class="px-6 md:px-10 py-10 bg-surface-container-low">
+            <div class="relative max-w-4xl mx-auto">
+                <!-- Baris Garis Background -->
+                <div class="absolute top-5 left-4 right-4 h-1.5 bg-outline-variant/30 rounded-full"></div>
+                <!-- Baris Garis Progress Berjalan -->
+                <div class="absolute top-5 left-4 h-1.5 {{ $isCancelled ? 'bg-primary' : 'bg-primary' }} rounded-full transition-all duration-1000" style="width: calc({{ $progressPercent }}% - 2rem)"></div>
+
+                @if($isCancelled || $latestCancellation || $latestRefund)
+                    {{-- Skenario Tracking Pembatalan & Refund --}}
+                    <div class="relative flex justify-between">
+                        <!-- Step 1: Booking Terdaftar -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Terkonfirmasi</span>
                         </div>
-                        <span class="mt-4 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary">Pending</span>
-                    </div>
-                    <!-- Step 2 -->
-                    <div class="flex flex-col items-center">
-                        <div class="w-10 h-10 rounded-full {{ $booking->isPaid() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
-                            <span class="material-symbols-outlined text-[20px]" {{ $booking->isPaid() ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>payments</span>
+
+                        <!-- Step 2: Pembatalan Diajukan -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">cancel</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Batal / Refund</span>
                         </div>
-                        <span class="mt-4 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isPaid() ? 'text-primary' : 'text-on-surface-variant' }}">Confirmed</span>
-                    </div>
-                    <!-- Step 3 -->
-                    <div class="flex flex-col items-center">
-                        <div class="w-10 h-10 rounded-full {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10">
-                            <span class="material-symbols-outlined text-[20px]" {{ in_array($booking->status, ['checked_in', 'checked_out']) ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>key</span>
+
+                        <!-- Step 3: Proses Refund / Otorisasi -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full {{ ($isRefundSubmitted || $isRefundDone || $progressPercent >= 65) ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" {{ ($isRefundSubmitted || $isRefundDone) ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>hourglass_top</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ ($isRefundSubmitted || $isRefundDone || $progressPercent >= 65) ? 'text-primary' : 'text-on-surface-variant' }} text-center">Proses Refund</span>
                         </div>
-                        <span class="mt-4 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'text-primary' : 'text-on-surface-variant' }}">Checked-In</span>
-                    </div>
-                    <!-- Step 4 -->
-                    <div class="flex flex-col items-center">
-                        <div class="w-10 h-10 rounded-full {{ $booking->isCheckedOut() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
-                            <span class="material-symbols-outlined text-[20px]" {{ $booking->isCheckedOut() ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>luggage</span>
+
+                        <!-- Step 4: Transaksi Selesai -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full {{ $progressPercent == 100 ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" {{ $progressPercent == 100 ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>task_alt</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $progressPercent == 100 ? 'text-primary' : 'text-on-surface-variant' }} text-center">Transaksi Selesai</span>
                         </div>
-                        <span class="mt-4 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isCheckedOut() ? 'text-primary' : 'text-on-surface-variant' }}">Checked-Out</span>
                     </div>
-                </div>
+                @else
+                    {{-- Skenario Normal Menginap --}}
+                    <div class="relative flex justify-between">
+                        <!-- Step 1: Pending -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Pending</span>
+                        </div>
+
+                        <!-- Step 2: Confirmed -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full {{ $booking->isPaid() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" {{ $booking->isPaid() ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>payments</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isPaid() ? 'text-primary' : 'text-on-surface-variant' }} text-center">Confirmed</span>
+                        </div>
+
+                        <!-- Step 3: Checked-In -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10">
+                                <span class="material-symbols-outlined text-[20px]" {{ in_array($booking->status, ['checked_in', 'checked_out']) ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>key</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'text-primary' : 'text-on-surface-variant' }} text-center">Checked-In</span>
+                        </div>
+
+                        <!-- Step 4: Checked-Out -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full {{ $booking->isCheckedOut() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
+                                <span class="material-symbols-outlined text-[20px]" {{ $booking->isCheckedOut() ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>luggage</span>
+                            </div>
+                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isCheckedOut() ? 'text-primary' : 'text-on-surface-variant' }} text-center">Checked-Out</span>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
         
@@ -192,7 +269,33 @@
                     Pembayaran Online (Midtrans)
                 </h3>
 
-                @if($booking->isPendingPayment())
+                @if($booking->isCancelled() || ($latestCancellation && in_array($latestCancellation->status, ['pending', 'success', 'submitted', 'approved'])))
+                <div class="border-2 border-primary/30 rounded-xl p-8 text-center bg-primary/5 transition-all">
+                    <div class="w-14 h-14 {{ $isRefundDone ? 'bg-primary' : 'bg-primary/90' }} text-on-primary rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">
+                            {{ $isRefundDone ? 'verified' : ($isRefundSubmitted ? 'pending_actions' : 'event_busy') }}
+                        </span>
+                    </div>
+                    @if($isRefundDone)
+                        <p class="text-lg font-bold mb-1 text-primary">Refund Selesai Dicairkan</p>
+                        <p class="text-xs text-on-surface-variant mb-4">Pengembalian dana sebesar <strong>Rp {{ number_format($latestRefund->amount ?? 0, 0, ',', '.') }}</strong> telah berhasil ditransfer oleh tim finance ke rekening Anda.</p>
+                    @elseif($isRefundSubmitted)
+                        <p class="text-lg font-bold mb-1 text-primary">Pengajuan Refund Sedang Diproses</p>
+                        <p class="text-xs text-on-surface-variant mb-4">Pengajuan pembatalan & pengembalian dana 90% (Rp {{ number_format($latestRefund->amount ?? 0, 0, ',', '.') }}) telah tercatat dan sedang diotorisasi oleh tim finance (1-3 hari kerja).</p>
+                    @else
+                        <p class="text-lg font-bold mb-1 text-primary">Reservasi Telah Dibatalkan</p>
+                        <p class="text-xs text-on-surface-variant mb-4">Reservasi Anda telah dibatalkan sesuai dengan ketentuan hotel.</p>
+                    @endif
+                    <div class="flex justify-center gap-3">
+                        <a href="{{ route('booking.invoice', $booking->booking_code) }}" class="bg-surface-container border border-outline-variant/30 px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-surface-container-high transition-colors">
+                            Lihat Invoice
+                        </a>
+                        <a href="/rooms" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl text-xs font-bold hover:opacity-90 transition-opacity">
+                            Pesan Ulang
+                        </a>
+                    </div>
+                </div>
+                @elseif($booking->isPendingPayment())
                     @if(!empty($snapToken))
                     <!-- Snap Embed Box -->
                     <div id="snap-container" class="w-full min-h-[460px] bg-surface rounded-xl border border-outline-variant/30 overflow-hidden relative shadow-inner">
@@ -227,13 +330,55 @@
                     </div>
                     <p class="text-lg font-bold mb-1 text-primary">Booking Confirmed!</p>
                     <p class="text-xs text-on-surface-variant mb-6">Pembayaran Anda terverifikasi oleh Midtrans. Kami menantikan kehadiran Anda di The Emerald Sovereign.</p>
-                    <div class="flex justify-center gap-3">
+                    <div class="flex flex-wrap justify-center gap-3">
                         <a href="{{ route('booking.invoice', $booking->booking_code) }}" class="bg-surface-container border border-outline-variant/30 px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-surface-container-high transition-colors">
                             Lihat Invoice
                         </a>
                         <a href="{{ route('booking.receipt', $booking->booking_code) }}" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl text-xs font-bold hover:opacity-90 transition-opacity">
                             Cetak Receipt
                         </a>
+                    </div>
+
+                    <!-- Action Buttons: Reschedule & Cancellation -->
+                    @php
+                        $hasCancellation = $booking->cancellations()->whereIn('status', ['pending', 'success', 'submitted', 'approved'])->first();
+                        $hasReschedule = $booking->reschedules()->whereIn('status', ['completed', 'approved'])->first();
+                        $today = \Carbon\Carbon::today();
+                        $checkInDate = \Carbon\Carbon::parse($booking->check_in)->startOfDay();
+                        $daysToArrival = $today->diffInDays($checkInDate, false);
+                    @endphp
+
+                    <div class="mt-6 pt-6 border-t border-outline-variant/20 flex flex-col sm:flex-row justify-center gap-3">
+                        @if($hasCancellation)
+                            <div class="p-3 bg-secondary-container/20 border border-secondary/40 text-on-secondary-container rounded-xl text-xs flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-[18px] text-secondary">pending_actions</span>
+                                <span>Pengajuan Pembatalan (Status: <strong>{{ ucfirst($hasCancellation->status) }}</strong>)</span>
+                            </div>
+                        @else
+                            <a href="{{ route('booking.cancellation.show', $booking->booking_code) }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-error/30 text-error hover:bg-error-container/20 transition-colors text-xs font-bold">
+                                <span class="material-symbols-outlined text-[16px]">cancel</span>
+                                Ajukan Pembatalan & Refund
+                            </a>
+                        @endif
+
+                        @if(!$hasCancellation)
+                            @if($hasReschedule)
+                                <div class="p-3 bg-surface-container-high rounded-xl text-xs text-on-surface-variant flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">event_available</span>
+                                    <span>Jadwal telah di-reschedule (1x limit)</span>
+                                </div>
+                            @elseif($daysToArrival >= 5)
+                                <a href="{{ route('booking.reschedule.show', $booking->booking_code) }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/5 transition-colors text-xs font-bold">
+                                    <span class="material-symbols-outlined text-[16px]">event_repeat</span>
+                                    Ubah Jadwal (Reschedule)
+                                </a>
+                            @else
+                                <span class="p-2.5 text-xs text-on-surface-variant/70 italic flex items-center justify-center gap-1">
+                                    <span class="material-symbols-outlined text-[15px]">info</span>
+                                    Reschedule ditutup (&lt; H-5)
+                                </span>
+                            @endif
+                        @endif
                     </div>
                 </div>
                 @elseif($booking->isCheckedIn())

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>@yield('title', 'Receptionist Portal | The Sanctuary')</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#ffffff",
+                        "surface-container": "#efeeea",
+                        "tertiary-fixed": "#ffdf9f",
+                        "secondary-fixed-dim": "#a1d2aa",
+                        "surface-container-low": "#f5f3ef",
+                        "tertiary-container": "#483400",
+                        "surface-container-highest": "#e4e2de",
+                        "on-surface": "#1b1c1a",
+                        "primary-fixed": "#c8ebd1",
+                        "on-primary-container": "#87a890",
+                        "primary-container": "#1f3d2b",
+                        "tertiary": "#2e2000",
+                        "on-tertiary": "#ffffff",
+                        "inverse-on-surface": "#f2f0ec",
+                        "on-tertiary-fixed": "#261a00",
+                        "on-tertiary-fixed-variant": "#5a430e",
+                        "surface-dim": "#dbdad6",
+                        "on-surface-variant": "#424843",
+                        "secondary-container": "#bcefc5",
+                        "on-tertiary-container": "#bb9c5f",
+                        "background": "#fbf9f5",
+                        "outline": "#727972",
+                        "surface-container-high": "#eae8e4",
+                        "on-primary": "#ffffff",
+                        "outline-variant": "#c2c8c1",
+                        "tertiary-fixed-dim": "#e3c281",
+                        "on-secondary-container": "#416e4d",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#022111",
+                        "inverse-surface": "#30312e",
+                        "error": "#ba1a1a",
+                        "on-error-container": "#93000a",
+                        "primary": "#082717",
+                        "inverse-primary": "#accfb6",
+                        "primary-fixed-dim": "#accfb6",
+                        "on-background": "#1b1c1a",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#3b6847",
+                        "on-secondary-fixed": "#00210d",
+                        "surface-variant": "#e4e2de",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#2f4d3a",
+                        "surface-bright": "#fbf9f5",
+                        "surface-tint": "#466551",
+                        "secondary-fixed": "#bcefc5",
+                        "on-secondary-fixed-variant": "#234f31",
+                        "surface": "#fbf9f5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, .headline { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex">
+    <!-- Sidebar Navigation for Receptionist -->
+    <aside class="hidden md:flex flex-col h-screen w-72 bg-[#082717] text-white p-6 space-y-4 shadow-2xl z-10 sticky top-0">
+        <div class="flex items-center gap-3 mb-10 mt-2">
+            <img src="{{ asset('images/logo.svg') }}" alt="The Emerald Sovereign Logo" class="h-10 w-auto object-contain shrink-0" />
+            <div class="flex flex-col justify-center">
+                <span class="font-['Manrope'] text-sm font-extrabold tracking-tighter text-[#e3c281] leading-none">THE EMERALD SOVEREIGN</span>
+                <span class="font-['Manrope'] text-[8px] font-semibold tracking-[0.25em] text-[#bcefc5] uppercase mt-1">Receptionist Desk</span>
+            </div>
+        </div>
+        <nav class="flex-1 space-y-3">
+            <a class="{{ request()->routeIs('receptionist.dashboard') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('receptionist.dashboard') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('receptionist.dashboard') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="{{ request()->routeIs('receptionist.reservations*') || request()->routeIs('receptionist.reservation.show') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('receptionist.reservations') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('receptionist.reservations*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>book_online</span>
+                <span>Reservations</span>
+            </a>
+            <a class="{{ request()->routeIs('receptionist.rooms') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('receptionist.rooms') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('receptionist.rooms') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>bed</span>
+                <span>Room Inventory</span>
+            </a>
+            <a class="{{ request()->routeIs('receptionist.cancellations') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('receptionist.cancellations') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('receptionist.cancellations') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>cancel</span>
+                <span>Cancellations</span>
+            </a>
+            <a class="{{ request()->routeIs('receptionist.reschedules') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('receptionist.reschedules') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('receptionist.reschedules') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>event_repeat</span>
+                <span>Reschedules</span>
+            </a>
+        </nav>
+        <div class="pt-6 mt-auto">
+            <div class="flex items-center gap-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                <img class="w-11 h-11 rounded-full object-cover border-2 border-[#bcefc5]/50 shadow-md shadow-[#bcefc5]/10" alt="Receptionist Avatar" src="{{ asset('images/avatar_admin_female.png') }}"/>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#bcefc5]">{{ Auth::user()->name ?? 'Receptionist' }}</p>
+                    <p class="text-xs font-semibold text-white/90 mt-0.5">Front Desk Staff</p>
+                </div>
+            </div>
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full mt-4 py-3.5 text-xs font-bold uppercase tracking-widest text-white bg-error/80 border border-error rounded-xl hover:bg-error transition-all flex items-center justify-center gap-2 shadow-lg shadow-error/10">
+                    <span class="material-symbols-outlined text-[16px]">logout</span>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Dynamic Content -->
+    @yield('content')
+</body>
+</html>

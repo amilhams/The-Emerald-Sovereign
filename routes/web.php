@@ -6,6 +6,8 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\ReservationActionController;
+use App\Http\Controllers\OperationsAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,6 +43,20 @@ Route::get('/booking/receipt/{code}', [BookingController::class, 'receipt'])->na
 Route::post('/booking/reset-payment/{code}', [BookingController::class, 'resetPayment'])
     ->name('booking.reset_payment');
 
+// Pembatalan & Refund
+Route::get('/booking/cancel/{code}', [ReservationActionController::class, 'showCancellation'])
+    ->name('booking.cancellation.show');
+Route::post('/booking/cancel/{code}', [ReservationActionController::class, 'submitCancellation'])
+    ->name('booking.cancellation.submit');
+
+// Perubahan Jadwal (Reschedule)
+Route::get('/booking/reschedule/{code}', [ReservationActionController::class, 'showReschedule'])
+    ->name('booking.reschedule.show');
+Route::get('/booking/reschedule/{code}/check', [ReservationActionController::class, 'checkRescheduleAvailability'])
+    ->name('booking.reschedule.check');
+Route::post('/booking/reschedule/{code}', [ReservationActionController::class, 'submitReschedule'])
+    ->name('booking.reschedule.submit');
+
 /*
 |--------------------------------------------------------------------------
 | Midtrans Redirect Pages
@@ -65,6 +81,19 @@ Route::get('/payment/error',    [BookingController::class, 'paymentError'])->nam
 Route::post('/midtrans/callback', [MidtransWebhookController::class, 'handle'])
     ->name('midtrans.callback')
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+
+/*
+|--------------------------------------------------------------------------
+| Cron Job Webhook — Untuk pembersihan booking expired (dipanggil cron-job.org)
+|--------------------------------------------------------------------------
+*/
+Route::get('/cron/booking-cleanup/{secret}', function ($secret) {
+    if ($secret !== env('CRON_SECRET_TOKEN', 'kunci-hotel-rahasia-2026')) {
+        abort(403, 'Unauthorized');
+    }
+    \Illuminate\Support\Facades\Artisan::call('booking:cleanup');
+    return response()->json(['status' => 'success', 'message' => 'Booking cleanup executed successfully']);
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -97,19 +126,33 @@ Route::prefix('admin')->group(function () {
         Route::get('/payments', [AdminController::class, 'payments'])->name('admin.payments');
 
         // Cancellations
-        // (akan dibuat di Minggu 2 — route placeholder)
-        // Route::get('/cancellations', [CancellationAdminController::class, 'index'])->name('admin.cancellations');
-        // Route::post('/cancellations/{id}/approve', ...)->name('admin.cancellation.approve');
-        // Route::post('/cancellations/{id}/reject', ...)->name('admin.cancellation.reject');
+        Route::get('/cancellations', [OperationsAdminController::class, 'cancellations'])->name('admin.cancellations');
+        Route::post('/cancellations/{id}/approve', [OperationsAdminController::class, 'approveCancellation'])->name('admin.cancellation.approve');
 
-        // Reschedules
-        // Route::get('/reschedules', [RescheduleAdminController::class, 'index'])->name('admin.reschedules');
-        // Route::post('/reschedules/{id}/approve', ...)->name('admin.reschedule.approve');
-        // Route::post('/reschedules/{id}/reject', ...)->name('admin.reschedule.reject');
+        // Reschedules (Audit Log)
+        Route::get('/reschedules', [OperationsAdminController::class, 'reschedules'])->name('admin.reschedules');
+
+        // Email Logs (Riwayat Pengiriman Email)
+        Route::get('/email-logs', [OperationsAdminController::class, 'emailLogs'])->name('admin.email_logs');
 
         // Refunds
-        // Route::get('/refunds', [RefundAdminController::class, 'index'])->name('admin.refunds');
-        // Route::post('/refunds/{id}/approve', ...)->name('admin.refund.approve');
-        // Route::post('/refunds/{id}/reject', ...)->name('admin.refund.reject');
+        Route::get('/refunds', [OperationsAdminController::class, 'refunds'])->name('admin.refunds');
+        Route::post('/refunds/{id}/approve', [OperationsAdminController::class, 'approveRefund'])->name('admin.refund.approve');
+        Route::post('/refunds/{id}/reject', [OperationsAdminController::class, 'rejectRefund'])->name('admin.refund.reject');
     });
+});
+
+// ==========================================
+// Receptionist Portal Routes
+// ==========================================
+Route::prefix('receptionist')->middleware('auth')->group(function () {
+    Route::get('/', fn() => redirect()->route('receptionist.dashboard'));
+    Route::get('/dashboard', [\App\Http\Controllers\ReceptionistController::class, 'dashboard'])->name('receptionist.dashboard');
+    Route::get('/reservations', [\App\Http\Controllers\ReceptionistController::class, 'reservations'])->name('receptionist.reservations');
+    Route::get('/reservations/{id}', [\App\Http\Controllers\ReceptionistController::class, 'showReservation'])->name('receptionist.reservation.show');
+    Route::post('/reservations/{id}/check-in', [\App\Http\Controllers\ReceptionistController::class, 'checkIn'])->name('receptionist.checkin');
+    Route::post('/reservations/{id}/check-out', [\App\Http\Controllers\ReceptionistController::class, 'checkOut'])->name('receptionist.checkout');
+    Route::get('/rooms', [\App\Http\Controllers\ReceptionistController::class, 'rooms'])->name('receptionist.rooms');
+    Route::get('/cancellations', [\App\Http\Controllers\ReceptionistController::class, 'cancellations'])->name('receptionist.cancellations');
+    Route::get('/reschedules', [\App\Http\Controllers\ReceptionistController::class, 'reschedules'])->name('receptionist.reschedules');
 });

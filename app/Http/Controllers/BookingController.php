@@ -9,16 +9,20 @@ use Illuminate\Support\Facades\Log;
 
 use App\Models\Booking;
 use App\Models\Room;
+use App\Models\RoomType;
 use App\Models\Guest;
 use App\Models\Payment;
 use App\Services\MidtransService;
 use App\Services\AvailabilityService;
+use App\Services\EmailNotificationService;
+use App\Mail\BookingConfirmationMail;
 
 class BookingController extends Controller
 {
     public function __construct(
-        protected MidtransService    $midtransService,
-        protected AvailabilityService $availabilityService,
+        protected MidtransService          $midtransService,
+        protected AvailabilityService      $availabilityService,
+        protected EmailNotificationService $emailService,
     ) {}
 
     /*
@@ -29,7 +33,7 @@ class BookingController extends Controller
 
     public function create(Request $request)
     {
-        $roomId   = $request->query('room_id');
+        $roomId   = $request->query('room_id'); // Dapat berupa room_id atau room_type_id
         $checkin  = $request->query('checkin');
         $checkout = $request->query('checkout');
 
@@ -37,21 +41,49 @@ class BookingController extends Controller
             return redirect()->route('rooms.index')->with('error', 'Silakan pilih kamar dan tanggal terlebih dahulu.');
         }
 
-        $room = Room::with('roomType')->findOrFail($roomId);
-
-        // Validasi tanggal
+        // Validasi format tanggal
         try {
             $this->availabilityService->validateDateRange($checkin, $checkout);
         } catch (\InvalidArgumentException $e) {
-            return redirect()->route('rooms.index')->with('error', $e->getMessage());
+            return redirect()->route('rooms.index', ['checkin' => $checkin, 'checkout' => $checkout])->with('error', $e->getMessage());
         }
+
+        $checkInParsed  = \Carbon\Carbon::parse($checkin)->format('Y-m-d');
+        $checkOutParsed = \Carbon\Carbon::parse($checkout)->format('Y-m-d');
+
+        // Cari RoomType atau Room
+        $roomType = RoomType::find($roomId);
+        if (!$roomType) {
+            $room = Room::with('roomType')->find($roomId);
+            $roomType = $room ? $room->roomType : null;
+        }
+
+        if (!$roomType) {
+            return redirect()->route('rooms.index')->with('error', 'Tipe kamar tidak ditemukan.');
+        }
+
+        // Cek ketersediaan unit kamar fisik yang kosong untuk rentang tanggal ini
+        $availableRooms = $this->availabilityService->findAvailableRooms(
+            $roomType->id,
+            $checkInParsed,
+            $checkOutParsed,
+            1
+        );
+
+        if ($availableRooms->isEmpty()) {
+            return redirect()->route('rooms.index', ['checkin' => $checkin, 'checkout' => $checkout])
+                ->with('error', "Maaf, seluruh unit untuk tipe kamar '{$roomType->name}' sudah penuh pada tanggal yang Anda pilih. Silakan pilih tipe kamar atau tanggal lainnya.");
+        }
+
+        // Ambil salah satu unit kamar fisik yang tersedia
+        $room = $availableRooms->first();
 
         $checkinDate  = \Carbon\Carbon::parse($checkin);
         $checkoutDate = \Carbon\Carbon::parse($checkout);
         $nights       = max(1, $checkinDate->diffInDays($checkoutDate));
 
         // Harga dihitung dari server, bukan dari input browser
-        $basePrice  = $room->roomType->base_price;
+        $basePrice  = $roomType->base_price;
         $subtotal   = $basePrice * $nights;
         $tax        = $subtotal * 0.10;
         $totalPrice = $subtotal + $tax;
@@ -89,8 +121,13 @@ class BookingController extends Controller
             1
         );
 
+        if ($available->isEmpty()) {
+            return back()->with('error', 'Maaf, semua unit untuk tipe kamar ini sudah penuh pada tanggal yang Anda pilih. Silakan pilih kamar atau tanggal lain.');
+        }
+
+        // Jika unit yang dipilih sebelumnya ternyata sudah terpakai, alokasikan unit lain yang masih kosong dari tipe yang sama
         if (!$available->contains('id', $room->id)) {
-            return back()->with('error', 'Maaf, kamar yang Anda pilih sudah tidak tersedia untuk tanggal tersebut. Silakan pilih kamar lain.');
+            $room = $available->first();
         }
 
         // Hitung harga resmi di server
@@ -135,6 +172,13 @@ class BookingController extends Controller
 
                 return $booking;
             });
+
+            // Kirim email konfirmasi reservasi (aman dengan error handling terpusat)
+            $this->emailService->send(
+                $booking->load(['room.roomType', 'guest']),
+                'booking_created',
+                new BookingConfirmationMail($booking)
+            );
 
             return redirect()->route('booking.status', ['code' => $booking->booking_code]);
 

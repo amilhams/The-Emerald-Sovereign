@@ -156,11 +156,19 @@
             </div>
             
             <aside class="lg:col-span-5 sticky top-12">
+                @php
+                    $roomName = $room->roomType->name ?? $room->name ?? 'Sanctuary Suite';
+                    $roomImage = $room->roomType->image_url ?? $room->image_url ?? '/images/riverside.jpg';
+                    if (empty($roomImage)) {
+                        $roomImage = '/images/riverside.jpg';
+                    }
+                @endphp
                 <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_20px_40px_rgba(8,39,23,0.06)] border border-outline-variant/10">
-                    <div class="relative h-56 w-full">
-                        <img alt="{{ $room->name }}" class="w-full h-full object-cover" src="{{ $room->image_url }}"/>
-                        <div class="absolute bottom-6 left-6 bg-primary text-surface-container-lowest px-4 py-2 rounded-lg text-xs font-label uppercase tracking-widest">
-                            {{ $room->name }}
+                    <div class="relative h-60 w-full overflow-hidden bg-surface-container">
+                        <img alt="{{ $roomName }}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" src="{{ $roomImage }}" onerror="this.src='/images/riverside.jpg'"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 bg-primary/95 text-surface-container-lowest px-4 py-2 rounded-lg text-xs font-label uppercase tracking-widest backdrop-blur-sm shadow-md font-bold">
+                            {{ $roomName }}
                         </div>
                     </div>
                     <div class="p-8 space-y-8">

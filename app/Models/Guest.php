@@ -10,9 +10,14 @@ class Guest extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Relasi
+    | Relasi & Accessor
     |--------------------------------------------------------------------------
     */
+
+    public function getNameAttribute()
+    {
+        return $this->full_name ?? null;
+    }
 
     public function bookings()
     {

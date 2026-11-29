@@ -13,9 +13,7 @@ class Reschedule extends Model
         'old_check_out'    => 'date',
         'new_check_in'     => 'date',
         'new_check_out'    => 'date',
-        'price_difference' => 'decimal:2',
         'requested_at'     => 'datetime',
-        'decided_at'       => 'datetime',
     ];
 
     /*
@@ -29,11 +27,6 @@ class Reschedule extends Model
         return $this->belongsTo(Booking::class);
     }
 
-    public function decidedBy()
-    {
-        return $this->belongsTo(User::class, 'decided_by');
-    }
-
     /*
     |--------------------------------------------------------------------------
     | Helper
@@ -44,14 +37,6 @@ class Reschedule extends Model
     public function isApproved(): bool   { return $this->status === 'approved'; }
     public function isRejected(): bool   { return $this->status === 'rejected'; }
     public function isCompleted(): bool  { return $this->status === 'completed'; }
-
-    /**
-     * Apakah ada biaya tambahan yang perlu dibayar customer?
-     */
-    public function hasSurcharge(): bool
-    {
-        return $this->price_difference > 0;
-    }
 
     public function scopeSubmitted($query)
     {

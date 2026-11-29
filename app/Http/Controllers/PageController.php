@@ -35,35 +35,35 @@ class PageController extends Controller
         $checkInParsed = Carbon::parse($checkin)->format('Y-m-d');
         $checkOutParsed = Carbon::parse($checkout)->format('Y-m-d');
 
-        // Mengambil semua tipe kamar
-        $roomTypes = RoomType::all();
+        // Mengambil semua tipe kamar beserta relasi rooms
+        $roomTypes = RoomType::with(['rooms' => function ($q) {
+            $q->where('status', 'available');
+        }])->get();
 
-        // Cari unit yang ter-booking pada rentang tanggal tersebut
-        $bookedRoomIds = Booking::whereIn('status', ['pending_payment', 'confirmed', 'checked_in'])
+        // Cari unit kamar fisik yang ter-booking pada rentang tanggal checkin - checkout
+        $bookedRoomIds = Booking::whereIn('status', Booking::ACTIVE_STATUSES)
             ->where('check_in', '<', $checkOutParsed)
             ->where('check_out', '>', $checkInParsed)
             ->pluck('room_id')
             ->toArray();
 
-        // Format data rooms untuk view select_room (tiap room type direpresentasikan sebagai 1 pilihan kamar)
+        // Format data rooms untuk view select_room (berbasis RoomType)
         $rooms = $roomTypes->map(function ($type) use ($bookedRoomIds) {
-            $totalUnits = Room::where('room_type_id', $type->id)->where('status', 'available')->count();
+            $totalUnits = $type->rooms->count();
             
             // Cari unit kamar pertama yang tersedia untuk tipe ini
-            $availableUnit = Room::where('room_type_id', $type->id)
-                ->where('status', 'available')
-                ->whereNotIn('id', $bookedRoomIds)
-                ->first();
+            $availableUnit = $type->rooms->first(function ($r) use ($bookedRoomIds) {
+                return !in_array($r->id, $bookedRoomIds);
+            });
 
-            $occupiedUnits = Room::where('room_type_id', $type->id)
-                ->where('status', 'available')
-                ->whereIn('id', $bookedRoomIds)
-                ->count();
+            $occupiedCount = $type->rooms->filter(function ($r) use ($bookedRoomIds) {
+                return in_array($r->id, $bookedRoomIds);
+            })->count();
 
-            $availableStock = max(0, $totalUnits - $occupiedUnits);
+            $availableStock = max(0, $totalUnits - $occupiedCount);
 
             return (object) [
-                'id'              => $availableUnit ? $availableUnit->id : (Room::where('room_type_id', $type->id)->value('id') ?? $type->id),
+                'id'              => $type->id, // Menggunakan room_type_id sebagai ID pilihan
                 'room_type_id'    => $type->id,
                 'name'            => $type->name,
                 'price'           => $type->base_price,
@@ -74,24 +74,39 @@ class PageController extends Controller
             ];
         });
 
-        // Kalender ketersediaan
-        $bookings = Booking::whereIn('status', ['pending_payment', 'confirmed', 'checked_in'])->get();
+        // Kalender ketersediaan per tipe kamar
+        // dailyUsage[room_type_id][dateStr] = jumlah unit kamar dari tipe ini yang ter-booking pada tanggal tersebut
+        $activeBookings = Booking::with('room')
+            ->whereIn('status', Booking::ACTIVE_STATUSES)
+            ->get();
+
         $dailyUsage = [];
-        foreach ($bookings as $booking) {
-            $start = Carbon::parse($booking->check_in);
-            $end = Carbon::parse($booking->check_out);
+        foreach ($activeBookings as $b) {
+            if (!$b->room) continue;
+            $typeId = $b->room->room_type_id;
+            $start = Carbon::parse($b->check_in);
+            $end = Carbon::parse($b->check_out);
+
             for ($d = $start->copy(); $d->lt($end); $d->addDay()) {
                 $dateStr = $d->format('Y-m-d');
-                if (!isset($dailyUsage[$booking->room_id][$dateStr])) {
-                    $dailyUsage[$booking->room_id][$dateStr] = 0;
+                if (!isset($dailyUsage[$typeId][$dateStr])) {
+                    $dailyUsage[$typeId][$dateStr] = 0;
                 }
-                $dailyUsage[$booking->room_id][$dateStr]++;
+                $dailyUsage[$typeId][$dateStr]++;
             }
         }
 
+        // Tanggal yang sudah full-booked untuk tiap room_type
         $bookedDatesPerRoom = [];
         foreach ($rooms as $r) {
             $bookedDatesPerRoom[$r->id] = [];
+            if (isset($dailyUsage[$r->id])) {
+                foreach ($dailyUsage[$r->id] as $dateStr => $usage) {
+                    if ($usage >= $r->stock) {
+                        $bookedDatesPerRoom[$r->id][] = $dateStr;
+                    }
+                }
+            }
         }
 
         return view('user.select_room', compact('rooms', 'checkin', 'checkout', 'bookedDatesPerRoom', 'dailyUsage'));

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Mail\PaymentSuccessMail;
 use Midtrans\Config;
 use Midtrans\Snap;
 use Midtrans\Transaction;
@@ -286,6 +287,25 @@ class MidtransService
                 ]);
             }
         });
+
+        // Kirim email konfirmasi pembayaran lunas jika status pembayaran telah 'paid'
+        if ($newInternalStatus === Payment::INT_PAID) {
+            try {
+                $emailService = app(EmailNotificationService::class);
+                $freshBooking = $booking->fresh(['room.roomType', 'guest']);
+                $freshPayment = $payment->fresh();
+                $emailService->send(
+                    $freshBooking,
+                    'payment_confirmed',
+                    new PaymentSuccessMail($freshBooking, $freshPayment)
+                );
+            } catch (\Throwable $e) {
+                Log::error('MidtransService: Gagal memicu pengiriman email pembayaran', [
+                    'order_id' => $orderId,
+                    'error'    => $e->getMessage(),
+                ]);
+            }
+        }
 
         return [
             'success'        => true,

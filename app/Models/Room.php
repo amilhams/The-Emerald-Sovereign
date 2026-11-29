@@ -14,6 +14,22 @@ class Room extends Model
 
     /*
     |--------------------------------------------------------------------------
+    | Accessor
+    |--------------------------------------------------------------------------
+    */
+
+    public function getNameAttribute()
+    {
+        return $this->roomType?->name ?? 'Suite Room';
+    }
+
+    public function getImageUrlAttribute()
+    {
+        return $this->roomType?->image_url ?: '/images/riverside.jpg';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Relasi
     |--------------------------------------------------------------------------
     */

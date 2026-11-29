@@ -26,6 +26,12 @@ class AdminController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+
+            // Redirect sesuai role user
+            if (Auth::user()->role === 'receptionist') {
+                return redirect()->route('receptionist.dashboard');
+            }
+
             return redirect()->intended(route('admin.dashboard'));
         }
 
@@ -64,74 +70,149 @@ class AdminController extends Controller
         return view('admin.dashboard_admin', compact('bookings', 'totalRevenue', 'pendingVerifications', 'occupancyRate'));
     }
 
-    public function reservations()
+    public function reservations(Request $request)
     {
-        $bookings = Booking::with(['room.roomType', 'guest', 'payments', 'stayRecord'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+        $query = Booking::with(['room.roomType', 'guest', 'payments', 'stayRecord'])
+            ->orderBy('created_at', 'desc');
 
-        return view('admin.dashboard_admin', [
-            'bookings' => $bookings,
-            'totalRevenue' => Booking::whereIn('status', ['confirmed', 'checked_in', 'checked_out'])->sum('total_price'),
-            'pendingVerifications' => Booking::where('status', 'pending_payment')->count(),
-            'occupancyRate' => Room::count() > 0 ? min(100, round((Booking::whereIn('status', ['confirmed', 'checked_in'])->count() / Room::count()) * 100)) : 0
-        ]);
+        // Pencarian berdasarkan kode booking atau nama/email tamu
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('booking_code', 'like', "%{$search}%")
+                  ->orWhere('guest_name', 'like', "%{$search}%")
+                  ->orWhere('guest_email', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter status reservasi
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $bookings = $query->paginate(15)->withQueryString();
+
+        $totalRevenue = Booking::whereIn('status', ['confirmed', 'checked_in', 'checked_out'])->sum('total_price');
+        $pendingVerifications = Booking::where('status', 'pending_payment')->count();
+        $totalRooms = Room::count();
+        $occupancyRate = $totalRooms > 0 ? min(100, round((Booking::whereIn('status', ['confirmed', 'checked_in'])->count() / $totalRooms) * 100)) : 0;
+
+        return view('admin.reservations', compact('bookings', 'totalRevenue', 'pendingVerifications', 'occupancyRate'));
     }
 
     public function showReservation($id)
     {
-        $booking = Booking::with(['room.roomType', 'guest', 'payments', 'cancellations', 'reschedules', 'stayRecord'])
-            ->findOrFail($id);
+        $booking = Booking::with([
+            'room.roomType',
+            'guest',
+            'payments' => fn($q) => $q->orderBy('created_at', 'desc'),
+            'cancellations.decidedBy',
+            'reschedules',
+            'stayRecord.checkInAdmin',
+            'stayRecord.checkOutAdmin'
+        ])->findOrFail($id);
 
-        return view('admin.reservations.show', compact('booking'));
+        return view('admin.reservations_show', compact('booking'));
     }
 
     public function checkIn(Request $request, $id)
     {
-        $booking = Booking::findOrFail($id);
+        $booking = Booking::with(['room', 'payments'])->findOrFail($id);
 
+        // 1. Validasi status reservasi: harus confirmed
         if (!$booking->isConfirmed()) {
-            return back()->with('error', 'Hanya reservasi yang sudah terkonfirmasi yang dapat di-check in.');
+            return back()->with('error', 'Hanya reservasi yang sudah berstatus Terkonfirmasi (Confirmed) yang dapat di-check in.');
         }
 
-        $booking->status = Booking::STATUS_CHECKED_IN;
-        $booking->save();
+        // 2. Validasi pembayaran: harus sudah lunas/terverifikasi
+        $hasPaid = $booking->payments()->where('internal_status', 'paid')->exists() || in_array($booking->status, Booking::PAID_STATUSES);
+        if (!$hasPaid) {
+            return back()->with('error', 'Check-in ditolak: Pembayaran tamu belum terkonfirmasi/lunas.');
+        }
 
-        StayRecord::updateOrCreate(
-            ['booking_id' => $booking->id],
-            [
-                'check_in_admin_id' => Auth::id(),
-                'check_in_time'     => now(),
-                'stay_status'       => 'checked_in',
-                'notes'             => $request->input('notes'),
-            ]
-        );
+        // 3. Cegah check-in ganda
+        $existingStay = StayRecord::where('booking_id', $booking->id)->first();
+        if ($existingStay && $existingStay->isCheckedIn()) {
+            return back()->with('error', 'Tamu ini sudah tercatat Checked-In sebelumnya.');
+        }
 
-        return back()->with('success', 'Check-in berhasil dicatat.');
+        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $request) {
+            // Update status booking
+            $booking->status = Booking::STATUS_CHECKED_IN;
+            $booking->save();
+
+            // Simpan / update stay_record
+            StayRecord::updateOrCreate(
+                ['booking_id' => $booking->id],
+                [
+                    'check_in_admin_id' => Auth::id() ?? 1,
+                    'check_in_time'     => now(),
+                    'stay_status'       => 'checked_in',
+                    'notes'             => $request->input('notes'),
+                ]
+            );
+
+            // Update status operasional kamar fisik menjadi occupied jika kamar ada
+            if ($booking->room) {
+                $booking->room->update(['status' => 'occupied']);
+            }
+        });
+
+        return back()->with('success', "Check-in berhasil dicatat untuk reservasi #{$booking->booking_code}!");
     }
 
     public function checkOut(Request $request, $id)
     {
-        $booking = Booking::findOrFail($id);
+        $booking = Booking::with(['room', 'stayRecord'])->findOrFail($id);
 
+        // 1. Validasi: harus checked_in
         if (!$booking->isCheckedIn()) {
             return back()->with('error', 'Hanya reservasi dengan status Checked-In yang dapat di-check out.');
         }
 
-        $booking->status = Booking::STATUS_CHECKED_OUT;
-        $booking->save();
+        // 2. Cegah check-out ganda
+        if ($booking->stayRecord && $booking->stayRecord->isCheckedOut()) {
+            return back()->with('error', 'Tamu ini sudah tercatat Checked-Out sebelumnya.');
+        }
 
-        StayRecord::updateOrCreate(
-            ['booking_id' => $booking->id],
-            [
-                'check_out_admin_id' => Auth::id(),
-                'check_out_time'    => now(),
-                'stay_status'       => 'checked_out',
-                'notes'             => $request->input('notes'),
-            ]
-        );
+        $extraCharge = (float) $request->input('extra_charge', 0);
+        $conditionNotes = $request->input('room_condition', 'Kondisi kamar baik');
+        $notes = $request->input('notes');
 
-        return back()->with('success', 'Check-out berhasil dicatat.');
+        $fullNotes = "Kondisi: {$conditionNotes}";
+        if ($extraCharge > 0) {
+            $fullNotes .= " | Biaya Tambahan: Rp " . number_format($extraCharge, 0, ',', '.');
+        }
+        if ($notes) {
+            $fullNotes .= " | Catatan: {$notes}";
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $fullNotes, $extraCharge) {
+            // Update status booking
+            $booking->status = Booking::STATUS_CHECKED_OUT;
+            if ($extraCharge > 0) {
+                $booking->total_price += $extraCharge;
+            }
+            $booking->save();
+
+            // Simpan / update stay_record
+            StayRecord::updateOrCreate(
+                ['booking_id' => $booking->id],
+                [
+                    'check_out_admin_id' => Auth::id() ?? 1,
+                    'check_out_time'    => now(),
+                    'stay_status'       => 'checked_out',
+                    'notes'             => $fullNotes,
+                ]
+            );
+
+            // Kembalikan status kamar fisik menjadi available
+            if ($booking->room) {
+                $booking->room->update(['status' => 'available']);
+            }
+        });
+
+        return back()->with('success', "Check-out berhasil dicatat untuk reservasi #{$booking->booking_code}!");
     }
 
     public function rooms()

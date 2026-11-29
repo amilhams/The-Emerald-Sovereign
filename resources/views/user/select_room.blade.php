@@ -93,6 +93,13 @@
     @include('components.navbar')
 
     <main class="max-w-screen-2xl mx-auto px-4 md:px-12 py-8 md:py-16">
+        @if(session('error'))
+        <div class="mb-8 p-4 bg-error-container text-error rounded-xl font-medium text-sm flex items-center gap-3 border border-error/30 shadow-sm">
+            <span class="material-symbols-outlined text-[22px]">error</span>
+            <span>{{ session('error') }}</span>
+        </div>
+        @endif
+
         <div class="flex flex-col md:grid md:grid-cols-[7fr_3fr] gap-16">
             
             <section class="space-y-16">
@@ -100,102 +107,139 @@
                 <div>
                     <span class="font-label text-[11px] uppercase tracking-[0.15em] text-on-surface-variant font-semibold">Your Journey Begins Here</span>
                     <h1 class="text-5xl font-extrabold tracking-tight text-primary mt-4 mb-6 leading-tight">Select Your Sanctuary</h1>
-                    <p class="text-on-surface-variant max-w-2xl leading-relaxed">Choose from our curated collection of suites, each designed to foster a profound connection with the natural world.</p>
+                    <p class="text-on-surface-variant max-w-2xl leading-relaxed">Pilih tipe kamar yang Anda sukai terlebih dahulu, kemudian tentukan tanggal menginap pada kalender ketersediaan.</p>
                 </div>
-                
-              
-                <div class="bg-surface-container-low p-4 md:p-10 rounded-xl">
-                    <div class="flex justify-between items-center mb-6 md:mb-10">
-                        <h2 class="text-xl md:text-2xl font-bold tracking-tight text-primary">Availability Calendar</h2>
-                        <div class="flex gap-2 md:gap-4">
-                            <button onclick="changeMonth(-1)" class="p-2 hover:bg-surface-container-high rounded-full transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
-                            <span id="calendar-month-year" class="font-semibold text-base md:text-lg py-2">October 2024</span>
-                            <button onclick="changeMonth(1)" class="p-2 hover:bg-surface-container-high rounded-full transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+
+                <!-- Step 1: Room Grid (PILIH TIPE KAMAR TERLEBIH DAHULU) -->
+                <div class="space-y-8" id="section-rooms">
+                    <div class="flex items-center justify-between border-b border-outline-variant/15 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm">1</span>
+                            <div>
+                                <h2 class="text-2xl font-bold tracking-tight text-primary">Pilih Tipe Kamar</h2>
+                                <p class="text-xs text-on-surface-variant">Klik salah satu kamar di bawah untuk membuka pilihan tanggal pada kalender.</p>
+                            </div>
                         </div>
-                    </div>
-                    <!-- Calendar Grid -->
-                    <div class="overflow-x-auto">
-                    <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-outline-variant/10 min-w-[320px]">
-                        <!-- Rendered by JS -->
-                    </div>
-                    </div>
-                </div>
-                
-                <!-- Room Grid -->
-                <div class="space-y-10">
-                    <div class="flex justify-between items-end border-b border-outline-variant/15 pb-4">
-                        <h2 class="text-3xl font-bold tracking-tight text-primary">Available Suites</h2>
                     </div>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @foreach($rooms as $room)
                         @php
-                            $isAvailable = $room->available_stock > 0;
+                            $isAvailable = $room->stock > 0;
                         @endphp
                         <!-- Card -->
-                        <div id="room-card-{{ $room->id }}" class="group {{ $isAvailable ? 'cursor-pointer room-card' : 'opacity-60 cursor-not-allowed grayscale' }}" @if($isAvailable) onclick="selectRoom({{ $room->id }}, '{{ $room->name }}', {{ $room->price }}, '{{ $room->image_url }}', this)" @endif>
-                            <div class="image-container overflow-hidden rounded-xl relative aspect-[4/3] mb-6">
+                        <div id="room-card-{{ $room->id }}" 
+                             class="group p-4 bg-surface-container-lowest rounded-2xl border-2 border-outline-variant/15 transition-all duration-300 {{ $isAvailable ? 'cursor-pointer room-card hover:border-primary/50 hover:shadow-lg' : 'opacity-50 cursor-not-allowed grayscale' }}" 
+                             @if($isAvailable) onclick="selectRoom({{ $room->id }}, '{{ addslashes($room->name) }}', {{ $room->price }}, '{{ $room->image_url }}', this)" @endif>
+                            <div class="image-container overflow-hidden rounded-xl relative aspect-[4/3] mb-5">
                                 <img alt="{{ $room->name }}" class="object-cover w-full h-full transition-transform duration-700 {{ $isAvailable ? 'group-hover:scale-105' : '' }}" src="{{ $room->image_url }}"/>
                                 @if(!$isAvailable)
-                                <div class="sold-out-overlay absolute inset-0 bg-surface/50 flex items-center justify-center backdrop-blur-sm">
+                                <div class="sold-out-overlay absolute inset-0 bg-surface/60 flex items-center justify-center backdrop-blur-sm">
                                     <span class="bg-error text-on-error px-6 py-3 rounded-lg font-bold uppercase tracking-widest text-sm shadow-lg">Sold Out</span>
                                 </div>
                                 @endif
+                                <div class="selected-badge hidden absolute top-3 right-3 bg-primary text-on-primary px-3 py-1.5 rounded-lg text-xs font-bold shadow-md flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">check_circle</span> Terpilih
+                                </div>
                             </div>
                             <div class="flex justify-between items-start mb-2">
-                                <h3 class="text-xl font-bold {{ $isAvailable ? 'group-hover:text-primary-container transition-colors' : '' }}">{{ $room->name }}</h3>
-                                <span class="text-lg font-bold text-primary">Rp {{ number_format($room->price, 0, ',', '.') }}<span class="text-xs font-normal text-on-surface-variant">/night</span></span>
+                                <h3 class="text-xl font-bold {{ $isAvailable ? 'group-hover:text-primary transition-colors' : '' }}">{{ $room->name }}</h3>
+                                <span class="text-base font-bold text-primary">Rp {{ number_format($room->price, 0, ',', '.') }}<span class="text-xs font-normal text-on-surface-variant">/malam</span></span>
                             </div>
-                            <p class="text-on-surface-variant text-sm mb-4 leading-relaxed">Experience comfort and luxury with up to {{ $room->capacity }} guests.</p>
-                            <div class="flex justify-between items-center text-[10px] uppercase font-bold tracking-tighter text-on-surface-variant">
-                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">person</span> {{ $room->capacity }} Guests</span>
+                            <p class="text-on-surface-variant text-xs mb-4 leading-relaxed">Maksimal {{ $room->capacity }} tamu per unit kamar.</p>
+                            <div class="flex justify-between items-center text-[10px] uppercase font-bold tracking-tighter text-on-surface-variant border-t border-outline-variant/10 pt-3">
+                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">person</span> {{ $room->capacity }} Tamu</span>
                                 <div class="status-container">
-                                @if($isAvailable)
-                                    @if($room->available_stock <= 2)
-                                    <span class="text-error bg-error/10 px-2 py-1 rounded flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
-                                        Only {{ $room->available_stock }} left
-                                    </span>
+                                    @if($isAvailable)
+                                        <span class="text-secondary font-semibold bg-secondary-container/40 px-2.5 py-1 rounded-full flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                            Tersedia {{ $room->stock }} Unit
+                                        </span>
                                     @else
-                                    <span class="text-secondary-variant bg-secondary-container/50 px-2 py-1 rounded flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-                                        {{ $room->available_stock }} rooms available
-                                    </span>
+                                        <span class="text-error bg-error/10 px-2 py-1 rounded">Tidak Tersedia</span>
                                     @endif
-                                @else
-                                <span class="text-error bg-error/10 px-2 py-1 rounded">Sold Out</span>
-                                @endif
                                 </div>
                             </div>
                         </div>
                         @endforeach
                     </div>
                 </div>
+                
+                <!-- Step 2: Calendar Section (PILIH TANGGAL SETELAH TIPE KAMAR DIPILIH) -->
+                <div class="space-y-6" id="section-calendar">
+                    <div class="flex items-center justify-between border-b border-outline-variant/15 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-surface-container-highest text-primary font-bold text-sm flex items-center justify-center" id="step-calendar-num">2</span>
+                            <div>
+                                <h2 class="text-2xl font-bold tracking-tight text-primary">Pilih Tanggal Menginap</h2>
+                                <p class="text-xs text-on-surface-variant" id="calendar-instruction">Silakan pilih tanggal Check-in kemudian tanggal Check-out.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Disclaimer Box Ketika Kamar Belum Dipilih -->
+                    <div id="calendar-disclaimer" class="p-5 bg-amber-50 border border-amber-200/80 rounded-2xl flex items-start gap-3 shadow-sm transition-all duration-300">
+                        <span class="material-symbols-outlined text-amber-600 text-2xl shrink-0 mt-0.5">info</span>
+                        <div>
+                            <h4 class="font-bold text-amber-900 text-sm">Pilih Tipe Kamar Terlebih Dahulu</h4>
+                            <p class="text-xs text-amber-800/90 mt-1 leading-relaxed">
+                                Kalender terkunci sementara. Silakan pilih salah satu tipe kamar pada <strong>Langkah 1</strong> di atas untuk melihat ketersediaan tanggal secara akurat dan menentukan periode menginap Anda.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Calendar Container -->
+                    <div id="calendar-wrapper" class="relative bg-surface-container-low p-4 md:p-10 rounded-2xl border border-outline-variant/20 transition-all duration-500 opacity-40 pointer-events-none select-none">
+                        
+                        <div class="flex justify-between items-center mb-6 md:mb-10">
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-lg md:text-xl font-bold tracking-tight text-primary" id="calendar-selected-room-label">Kalender Ketersediaan</h3>
+                            </div>
+                            <div class="flex items-center gap-2 md:gap-4">
+                                <button type="button" onclick="changeMonth(-1)" class="p-2 hover:bg-surface-container-high rounded-full transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+                                <span id="calendar-month-year" class="font-semibold text-base md:text-lg py-2">October 2024</span>
+                                <button type="button" onclick="changeMonth(1)" class="p-2 hover:bg-surface-container-high rounded-full transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+                            </div>
+                        </div>
+
+                        <!-- Legend Keterangan Warna Kalender -->
+                        <div class="flex flex-wrap items-center gap-4 mb-6 text-xs text-on-surface-variant pb-4 border-b border-outline-variant/15">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 rounded bg-surface-container-low border border-outline-variant/30"></span>
+                                <span>Tersedia</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 rounded bg-[#1f201d] border border-black/40"></span>
+                                <span>Penuh / Sold Out (Gelap)</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 rounded bg-primary"></span>
+                                <span>Tanggal Terpilih</span>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div class="overflow-x-auto">
+                            <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-outline-variant/15 min-w-[320px] rounded-xl overflow-hidden">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </section>
             
             <!-- Right Side: Sticky Panel -->
             <aside class="relative">
-                <div class="sticky top-32 glass-panel p-8 rounded-xl border border-outline-variant/15 shadow-2xl shadow-primary/5">
-                    <h3 class="text-[11px] uppercase tracking-[0.2em] font-bold text-on-surface-variant mb-8 border-b border-outline-variant/15 pb-4">Reservation Summary</h3>
+                <div class="sticky top-32 glass-panel p-8 rounded-2xl border border-outline-variant/20 shadow-2xl shadow-primary/5">
+                    <h3 class="text-[11px] uppercase tracking-[0.2em] font-bold text-on-surface-variant mb-8 border-b border-outline-variant/15 pb-4">Ringkasan Reservasi</h3>
                     
                     <div class="space-y-8">
-                        <!-- Dates Selection -->
-                        <div class="flex gap-6">
-                            <div class="flex-1">
-                                <label class="block text-[10px] uppercase font-bold text-on-surface-variant mb-2">Check-in</label>
-                                <div class="bg-surface-container p-3 rounded-lg text-sm font-semibold text-primary" id="summary-checkin">{{ \Carbon\Carbon::parse($checkin)->format('M d, Y') }}</div>
-                            </div>
-                            <div class="flex-1">
-                                <label class="block text-[10px] uppercase font-bold text-on-surface-variant mb-2">Check-out</label>
-                                <div class="bg-surface-container p-3 rounded-lg text-sm font-semibold text-primary" id="summary-checkout">{{ \Carbon\Carbon::parse($checkout)->format('M d, Y') }}</div>
-                            </div>
-                        </div>
-                        
-                        <!-- Room Details -->
+                        <!-- Room Details (Step 1) -->
                         <div>
-                            <label class="block text-[10px] uppercase font-bold text-on-surface-variant mb-2">Selected Sanctuary</label>
+                            <label class="block text-[10px] uppercase font-bold text-on-surface-variant mb-2">1. Kamar Pilihan</label>
                             <div class="flex items-center gap-4" id="selected-room-info" style="display: none;">
-                                <div class="w-16 h-16 rounded overflow-hidden">
+                                <div class="w-16 h-16 rounded-xl overflow-hidden shadow-sm">
                                     <img id="summary-image" class="w-full h-full object-cover" src=""/>
                                 </div>
                                 <div>
@@ -203,23 +247,38 @@
                                     <span id="summary-nights" class="text-xs text-on-surface-variant"></span>
                                 </div>
                             </div>
-                            <div id="no-room-selected" class="text-sm text-on-surface-variant italic py-4">
-                                Please select a room from the list.
+                            <div id="no-room-selected" class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200/60 font-medium">
+                                Belum ada tipe kamar yang dipilih. Silakan pilih kamar terlebih dahulu.
+                            </div>
+                        </div>
+
+                        <!-- Dates Selection (Step 2) -->
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-on-surface-variant mb-2">2. Periode Menginap</label>
+                            <div class="flex gap-4">
+                                <div class="flex-1">
+                                    <span class="block text-[9px] uppercase text-on-surface-variant font-bold mb-1">Check-in</span>
+                                    <div class="bg-surface-container p-3 rounded-xl text-xs font-semibold text-primary" id="summary-checkin">-</div>
+                                </div>
+                                <div class="flex-1">
+                                    <span class="block text-[9px] uppercase text-on-surface-variant font-bold mb-1">Check-out</span>
+                                    <div class="bg-surface-container p-3 rounded-xl text-xs font-semibold text-primary" id="summary-checkout">-</div>
+                                </div>
                             </div>
                         </div>
                         
                         <!-- Price Breakdown -->
                         <div class="space-y-3 pt-6 border-t border-outline-variant/15" id="price-breakdown" style="display: none;">
-                            <div class="flex justify-between text-sm">
-                                <span class="text-on-surface-variant">Nightly Rate</span>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-on-surface-variant">Tarif per Malam</span>
                                 <span class="font-medium" id="summary-rate"></span>
                             </div>
-                            <div class="flex justify-between text-sm">
-                                <span class="text-on-surface-variant">Taxes &amp; Service Fees (10%)</span>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-on-surface-variant">Pajak &amp; Layanan (10%)</span>
                                 <span class="font-medium" id="summary-tax"></span>
                             </div>
-                            <div class="flex justify-between text-xl font-bold pt-4 text-primary">
-                                <span>Total Price</span>
+                            <div class="flex justify-between text-lg font-bold pt-4 text-primary border-t border-outline-variant/10">
+                                <span>Total Tagihan</span>
                                 <span id="summary-total"></span>
                             </div>
                         </div>
@@ -227,14 +286,15 @@
                         <!-- Form to submit to Booking -->
                         <form action="{{ route('booking.create') }}" method="GET" id="booking-form">
                             <input type="hidden" name="room_id" id="input-room-id">
-                            <input type="hidden" name="checkin" id="input-checkin" value="{{ $checkin }}">
-                            <input type="hidden" name="checkout" id="input-checkout" value="{{ $checkout }}">
+                            <input type="hidden" name="checkin" id="input-checkin" value="">
+                            <input type="hidden" name="checkout" id="input-checkout" value="">
                             
-                            <button type="submit" id="continue-btn" disabled class="block w-full mt-6 bg-gradient-to-r from-primary to-primary-container text-on-primary py-5 rounded-lg font-bold tracking-tight transition-all shadow-lg shadow-primary/10 opacity-50 cursor-not-allowed">
-                                Continue Booking
+                            <button type="submit" id="continue-btn" disabled 
+                                class="block w-full mt-6 bg-gradient-to-r from-primary to-primary-container text-on-primary py-4 rounded-xl font-bold tracking-tight transition-all shadow-lg shadow-primary/10 opacity-50 cursor-not-allowed text-center text-sm">
+                                Lanjutkan Pemesanan
                             </button>
                         </form>
-                        <p class="text-center mt-2 text-[10px] text-on-surface-variant uppercase tracking-wider">No immediate payment required</p>
+                        <p class="text-center mt-2 text-[10px] text-on-surface-variant uppercase tracking-wider">Garansi reservasi resmi The Sanctuary</p>
                     </div>
                 </div>
             </aside>
@@ -243,8 +303,6 @@
 
     <script>
         try {
-            let checkinDateStr = "{{ $checkin }}";
-            let checkoutDateStr = "{{ $checkout }}";
             let bookedDatesPerRoom = {!! json_encode($bookedDatesPerRoom ?? []) !!};
             let dailyUsage = {!! json_encode($dailyUsage ?? []) !!};
             let roomsData = {!! json_encode($rooms->mapWithKeys(function ($room) {
@@ -257,30 +315,29 @@
                 ]];
             })) !!};
             
-            function parseDateString(str) {
-                if (!str) return null;
-                let parts = str.split('-');
-                if (parts.length !== 3) return null;
-                return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-            }
+            let selectedRoomId = null;
+            let selectedRoomPrice = 0;
+            let selectedRoomName = '';
 
-            let checkinDate = parseDateString(checkinDateStr) || new Date();
-            let checkoutDate = parseDateString(checkoutDateStr) || new Date(new Date().getTime() + 86400000);
-            let nights = Math.ceil(Math.abs(checkoutDate - checkinDate) / (1000 * 60 * 60 * 24)) || 1;
+            let checkinDate = null;
+            let checkoutDate = null;
+            let nights = 0;
 
-            let currentDate = new Date(checkinDate.getTime());
-            let currentMonth = currentDate.getMonth();
-            let currentYear = currentDate.getFullYear();
+            let today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let currentMonth = today.getMonth();
+            let currentYear = today.getFullYear();
             let selectionStep = 0; // 0 = ready for checkin, 1 = ready for checkout
 
-            let selectedRoomPrice = 0;
-
             function formatDisplayDate(d) {
+                if (!d) return "-";
                 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
                 return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}`;
             }
 
             function formatDateInput(d) {
+                if (!d) return "";
                 return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             }
 
@@ -293,7 +350,7 @@
                     document.getElementById('summary-checkin').innerText = formatDisplayDate(checkinDate);
                     document.getElementById('input-checkin').value = formatDateInput(checkinDate);
                 } else {
-                    document.getElementById('summary-checkin').innerText = "Select date";
+                    document.getElementById('summary-checkin').innerText = "-";
                     document.getElementById('input-checkin').value = "";
                 }
 
@@ -301,11 +358,13 @@
                     document.getElementById('summary-checkout').innerText = formatDisplayDate(checkoutDate);
                     document.getElementById('input-checkout').value = formatDateInput(checkoutDate);
                 } else {
-                    document.getElementById('summary-checkout').innerText = "Select date";
+                    document.getElementById('summary-checkout').innerText = "-";
                     document.getElementById('input-checkout').value = "";
                 }
 
-                if (checkinDate && checkoutDate) {
+                const btn = document.getElementById('continue-btn');
+
+                if (checkinDate && checkoutDate && selectedRoomId) {
                     nights = Math.ceil(Math.abs(checkoutDate - checkinDate) / (1000 * 60 * 60 * 24)) || 1;
                     
                     if (selectedRoomPrice > 0) {
@@ -313,20 +372,24 @@
                         const tax = subtotal * 0.10;
                         const total = subtotal + tax;
 
-                        document.getElementById('summary-nights').innerText = `${nights} Night${nights > 1 ? 's' : ''}`;
+                        document.getElementById('summary-nights').innerText = `${nights} Malam menginap`;
                         document.getElementById('summary-rate').innerText = formatRupiah(selectedRoomPrice);
                         document.getElementById('summary-tax').innerText = formatRupiah(tax);
                         document.getElementById('summary-total').innerText = formatRupiah(total);
+                        document.getElementById('price-breakdown').style.display = 'block';
                     }
-                } else if (selectedRoomPrice > 0) {
-                    document.getElementById('summary-nights').innerText = "-";
-                    document.getElementById('summary-rate').innerText = "-";
-                    document.getElementById('summary-tax').innerText = "-";
-                    document.getElementById('summary-total').innerText = "-";
+
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    btn.classList.add('hover:opacity-90', 'active:scale-[0.98]');
+                } else {
+                    document.getElementById('price-breakdown').style.display = 'none';
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    btn.classList.remove('hover:opacity-90', 'active:scale-[0.98]');
                 }
             }
 
-            // Expose globally for HTML onclick attributes
             window.changeMonth = function(delta) {
                 currentMonth += delta;
                 if (currentMonth > 11) {
@@ -339,143 +402,134 @@
                 renderCalendar();
             };
 
+            window.selectRoom = function(id, name, price, imageUrl, element) {
+                selectedRoomId = id;
+                selectedRoomPrice = price;
+                selectedRoomName = name;
+
+                document.getElementById('no-room-selected').style.display = 'none';
+                document.getElementById('selected-room-info').style.display = 'flex';
+                document.getElementById('summary-image').src = imageUrl;
+                document.getElementById('summary-name').innerText = name;
+                document.getElementById('summary-nights').innerText = 'Pilih tanggal di kalender';
+                document.getElementById('input-room-id').value = id;
+
+                // Highlight card yang dipilih
+                document.querySelectorAll('.room-card').forEach(card => {
+                    card.classList.remove('ring-4', 'ring-primary', 'border-primary', 'bg-primary/5');
+                    const badge = card.querySelector('.selected-badge');
+                    if (badge) badge.classList.add('hidden');
+                });
+
+                if (element) {
+                    element.classList.add('ring-4', 'ring-primary', 'border-primary', 'bg-primary/5');
+                    const badge = element.querySelector('.selected-badge');
+                    if (badge) badge.classList.remove('hidden');
+                }
+
+                // Aktifkan kalender & sembunyikan disclaimer
+                const disclaimer = document.getElementById('calendar-disclaimer');
+                const wrapper = document.getElementById('calendar-wrapper');
+                const stepNum = document.getElementById('step-calendar-num');
+
+                disclaimer.classList.add('hidden');
+                wrapper.classList.remove('opacity-40', 'pointer-events-none', 'select-none');
+                stepNum.classList.remove('bg-surface-container-highest');
+                stepNum.classList.add('bg-primary', 'text-on-primary');
+
+                document.getElementById('calendar-selected-room-label').innerText = `Kalender Ketersediaan: ${name}`;
+                document.getElementById('calendar-instruction').innerText = "Klik tanggal check-in, lalu klik tanggal check-out yang Anda inginkan.";
+
+                // Reset tanggal jika tanggal yang sebelumnya dipilih ternyata penuh untuk tipe kamar ini
+                if (checkinDate && checkoutDate) {
+                    let hasBookedNight = false;
+                    for (let d = new Date(checkinDate.getTime()); d < checkoutDate.getTime(); d.setDate(d.getDate() + 1)) {
+                        let dateStr = formatDateInput(d);
+                        if (isDateFullyBooked(id, dateStr)) {
+                            hasBookedNight = true;
+                            break;
+                        }
+                    }
+                    if (hasBookedNight) {
+                        checkinDate = null;
+                        checkoutDate = null;
+                        selectionStep = 0;
+                    }
+                }
+
+                updateNightsAndPrice();
+                renderCalendar();
+
+                // Smooth scroll ke kalender
+                document.getElementById('section-calendar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+
+            function isDateFullyBooked(roomId, dateStr) {
+                if (!roomId || !roomsData[roomId]) return false;
+                const totalStock = roomsData[roomId].stock;
+                const usage = (dailyUsage[roomId] && dailyUsage[roomId][dateStr]) ? dailyUsage[roomId][dateStr] : 0;
+                return usage >= totalStock;
+            }
+
             window.handleDateClick = function(timeMs) {
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                if (timeMs < today.getTime()) return;
+                if (!selectedRoomId) {
+                    alert("Silakan pilih tipe kamar terlebih dahulu sebelum memilih tanggal menginap.");
+                    document.getElementById('section-rooms').scrollIntoView({ behavior: 'smooth' });
+                    return;
+                }
+
+                const todayMs = today.getTime();
+                if (timeMs < todayMs) return;
 
                 const dateObj = new Date(timeMs);
-                
+                const dateStr = formatDateInput(dateObj);
+
+                // Jika tanggal checkin yang diklik sudah penuh/gelap, tidak bisa dipilih sebagai checkin
+                if (selectionStep === 0 && isDateFullyBooked(selectedRoomId, dateStr)) {
+                    alert("Maaf, tipe kamar ini sudah penuh pada tanggal tersebut. Silakan pilih tanggal yang tersedia.");
+                    return;
+                }
+
                 if (selectionStep === 0 || (selectionStep === 1 && timeMs <= checkinDate.getTime())) {
                     checkinDate = dateObj;
                     checkoutDate = null;
                     selectionStep = 1;
+                    document.getElementById('calendar-instruction').innerText = "Sekarang klik tanggal Check-out Anda.";
                 } else if (selectionStep === 1) {
+                    // Validasi apakah dalam rentang checkin sampai checkout ada hari yang fully booked
+                    let hasOverlapWithSoldOut = false;
+                    for (let d = new Date(checkinDate.getTime()); d.getTime() < timeMs; d.setDate(d.getDate() + 1)) {
+                        let dStr = formatDateInput(d);
+                        if (isDateFullyBooked(selectedRoomId, dStr)) {
+                            hasOverlapWithSoldOut = true;
+                            break;
+                        }
+                    }
+
+                    if (hasOverlapWithSoldOut) {
+                        alert("Rentang tanggal yang Anda pilih melewati hari yang sudah penuh (Sold Out). Silakan tentukan tanggal checkout sebelum hari yang penuh.");
+                        return;
+                    }
+
                     checkoutDate = dateObj;
                     selectionStep = 0;
+                    document.getElementById('calendar-instruction').innerText = "Tanggal berhasil dipilih. Klik 'Lanjutkan Pemesanan' di panel ringkasan.";
                 }
+
                 updateNightsAndPrice();
                 renderCalendar();
-                updateRoomCards();
             };
-
-            function updateRoomCards() {
-                if (!checkinDate || !checkoutDate) return;
-                
-                let checkInTime = checkinDate.getTime();
-                let checkOutTime = checkoutDate.getTime();
-
-                let currentlySelectedRoomId = document.getElementById('input-room-id').value;
-                let isCurrentlySelectedRoomStillAvailable = true;
-                
-                for (let roomId in roomsData) {
-                    let room = roomsData[roomId];
-                    let maxUsage = 0;
-                    
-                    for (let d = new Date(checkInTime); d < checkOutTime; d.setDate(d.getDate() + 1)) {
-                        let dateStr = formatDateInput(d);
-                        let usage = 0;
-                        if (dailyUsage[roomId] && dailyUsage[roomId][dateStr]) {
-                            usage = dailyUsage[roomId][dateStr];
-                        }
-                        if (usage > maxUsage) {
-                            maxUsage = usage;
-                        }
-                    }
-                    
-                    let availableStock = Math.max(0, room.stock - maxUsage);
-                    let isAvailable = availableStock > 0;
-                    
-                    let card = document.getElementById('room-card-' + roomId);
-                    if (!card) continue;
-                    
-                    let imageContainer = card.querySelector('.image-container');
-                    let statusContainer = card.querySelector('.status-container');
-                    
-                    if (isAvailable) {
-                        card.classList.remove('opacity-60', 'cursor-not-allowed', 'grayscale');
-                        card.classList.add('cursor-pointer', 'room-card');
-                        card.onclick = function() {
-                            selectRoom(room.id, room.name, room.price, room.image_url, card);
-                        };
-                        
-                        let img = imageContainer.querySelector('img');
-                        if (img) img.classList.add('group-hover:scale-105');
-                        
-                        let soldOutOverlay = imageContainer.querySelector('.sold-out-overlay');
-                        if (soldOutOverlay) soldOutOverlay.style.display = 'none';
-                        
-                        let title = card.querySelector('h3');
-                        if (title) title.classList.add('group-hover:text-primary-container', 'transition-colors');
-                        
-                        if (availableStock <= 2) {
-                            statusContainer.innerHTML = `<span class="text-error bg-error/10 px-2 py-1 rounded flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
-                                Only ${availableStock} left
-                            </span>`;
-                        } else {
-                            statusContainer.innerHTML = `<span class="text-secondary-variant bg-secondary-container/50 px-2 py-1 rounded flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-                                ${availableStock} rooms available
-                            </span>`;
-                        }
-                        
-                    } else {
-                        card.classList.add('opacity-60', 'cursor-not-allowed', 'grayscale');
-                        card.classList.remove('cursor-pointer', 'room-card', 'ring-4', 'ring-primary');
-                        card.onclick = null;
-                        
-                        let img = imageContainer.querySelector('img');
-                        if (img) img.classList.remove('group-hover:scale-105');
-                        
-                        let soldOutOverlay = imageContainer.querySelector('.sold-out-overlay');
-                        if (soldOutOverlay) {
-                            soldOutOverlay.style.display = 'flex';
-                        } else {
-                            imageContainer.insertAdjacentHTML('beforeend', `
-                            <div class="sold-out-overlay absolute inset-0 bg-surface/50 flex items-center justify-center backdrop-blur-sm">
-                                <span class="bg-error text-on-error px-6 py-3 rounded-lg font-bold uppercase tracking-widest text-sm shadow-lg">Sold Out</span>
-                            </div>`);
-                        }
-                        
-                        let title = card.querySelector('h3');
-                        if (title) title.classList.remove('group-hover:text-primary-container', 'transition-colors');
-                        
-                        statusContainer.innerHTML = `<span class="text-error bg-error/10 px-2 py-1 rounded">Sold Out</span>`;
-
-                        if (currentlySelectedRoomId == roomId) {
-                            isCurrentlySelectedRoomStillAvailable = false;
-                        }
-                    }
-                }
-
-                if (!isCurrentlySelectedRoomStillAvailable && currentlySelectedRoomId) {
-                    document.getElementById('input-room-id').value = '';
-                    document.getElementById('no-room-selected').style.display = 'block';
-                    document.getElementById('selected-room-info').style.display = 'none';
-                    document.getElementById('price-breakdown').style.display = 'none';
-                    
-                    const btn = document.getElementById('continue-btn');
-                    btn.disabled = true;
-                    btn.classList.add('opacity-50', 'cursor-not-allowed');
-                    btn.classList.remove('hover:opacity-90', 'active:scale-[0.98]');
-
-                    selectedRoomPrice = 0;
-                    updateNightsAndPrice();
-                    renderCalendar(); // re-render calendar to clear fully booked highlights for the deselected room
-                }
-            }
 
             function renderCalendar() {
                 const grid = document.getElementById('calendar-grid');
                 grid.innerHTML = '';
                 
-                const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
                 document.getElementById('calendar-month-year').innerText = `${monthNames[currentMonth]} ${currentYear}`;
 
-                const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
                 days.forEach(day => {
-                    grid.insertAdjacentHTML('beforeend', `<div class="bg-surface-container-low py-4 text-center font-label text-[10px] uppercase tracking-widest text-on-surface-variant">${day}</div>`);
+                    grid.insertAdjacentHTML('beforeend', `<div class="bg-surface-container-low py-3 text-center font-label text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">${day}</div>`);
                 });
 
                 const firstDay = new Date(currentYear, currentMonth, 1).getDay();
@@ -483,51 +537,54 @@
                 const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
 
                 for (let i = 0; i < firstDay; i++) {
-                    grid.insertAdjacentHTML('beforeend', `<div class="bg-surface-container-low h-24 p-3 opacity-30 text-on-surface-variant cursor-not-allowed">${prevMonthDays - firstDay + i + 1}</div>`);
+                    grid.insertAdjacentHTML('beforeend', `<div class="bg-surface-container-low/50 h-20 p-2 opacity-25 text-on-surface-variant cursor-not-allowed"></div>`);
                 }
-
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
 
                 for (let i = 1; i <= daysInMonth; i++) {
                     const dateObj = new Date(currentYear, currentMonth, i);
                     const time = dateObj.getTime();
-                    
+                    const dateStr = formatDateInput(dateObj);
+
                     let isCheckin = checkinDate && time === checkinDate.getTime();
                     let isCheckout = checkoutDate && time === checkoutDate.getTime();
                     let isInRange = checkinDate && checkoutDate && time > checkinDate.getTime() && time < checkoutDate.getTime();
                     
-                    let cellClass = "bg-surface-container-low h-24 p-3 hover:bg-surface-container-high transition-colors cursor-pointer text-on-surface-variant";
-                    let innerHtml = `<span class="text-sm font-bold">${i}</span>`;
-                    
-                    let dateStr = dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + String(dateObj.getDate()).padStart(2, '0');
-                    let isFullyBooked = false;
-                    let selectedRoomId = document.getElementById('input-room-id').value;
-                    if (selectedRoomId && bookedDatesPerRoom[selectedRoomId]) {
-                        if (bookedDatesPerRoom[selectedRoomId].includes(dateStr)) {
-                            isFullyBooked = true;
-                        }
-                    }
-
                     const isPastDate = time < today.getTime();
+                    const isFullyBooked = selectedRoomId ? isDateFullyBooked(selectedRoomId, dateStr) : false;
+
+                    let cellClass = "";
+                    let innerHtml = `<span class="text-xs font-bold">${i}</span>`;
 
                     if (isPastDate) {
-                        cellClass = "bg-surface-container-low h-24 p-3 opacity-30 text-on-surface-variant cursor-not-allowed";
-                        innerHtml = `<span class="text-sm font-bold">${i}</span>`;
+                        cellClass = "bg-surface-container-low h-20 p-2 opacity-30 text-on-surface-variant cursor-not-allowed";
                         grid.insertAdjacentHTML('beforeend', `<div class="${cellClass}">${innerHtml}</div>`);
                     } else if (isFullyBooked) {
-                        cellClass = "bg-error/10 h-24 p-3 flex flex-col items-center justify-center opacity-70 cursor-not-allowed border border-error/20";
-                        innerHtml = `<span class="text-sm font-bold text-error line-through">${i}</span><span class="text-[9px] uppercase tracking-tighter text-error mt-1">Booked</span>`;
-                        grid.insertAdjacentHTML('beforeend', `<div class="${cellClass}">${innerHtml}</div>`);
+                        // TAMPILAN GELAP UNTUK HARI YANG TIDAK TERSEDIA (SOLD OUT)
+                        cellClass = "bg-[#1f201d] text-white/50 h-20 p-2 flex flex-col justify-between cursor-not-allowed border border-black/30 transition-all select-none";
+                        innerHtml = `
+                            <div class="flex justify-between items-start">
+                                <span class="text-xs font-bold line-through text-white/40">${i}</span>
+                                <span class="material-symbols-outlined text-[13px] text-amber-500/80">block</span>
+                            </div>
+                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-400/90 bg-black/40 px-1 py-0.5 rounded text-center">Penuh</span>
+                        `;
+                        grid.insertAdjacentHTML('beforeend', `<div class="${cellClass}" title="Tipe kamar ini sudah penuh pada tanggal ${dateStr}">${innerHtml}</div>`);
                     } else {
+                        // TANGGAL TERSEDIA
                         if (isCheckin) {
-                            cellClass = "bg-primary text-on-primary h-24 p-3 rounded-l-lg flex flex-col justify-between cursor-pointer";
-                            innerHtml = `<span class="text-sm font-bold">${i}</span><span class="text-[9px] uppercase tracking-tighter">Check-in</span>`;
+                            cellClass = "bg-primary text-on-primary h-20 p-2 rounded-l-xl flex flex-col justify-between cursor-pointer shadow-md";
+                            innerHtml = `<span class="text-xs font-bold">${i}</span><span class="text-[9px] uppercase tracking-tighter bg-on-primary/20 px-1 rounded text-center">Check-in</span>`;
                         } else if (isCheckout) {
-                            cellClass = "bg-primary text-on-primary h-24 p-3 rounded-r-lg flex flex-col justify-between items-end cursor-pointer";
-                            innerHtml = `<span class="text-sm font-bold">${i}</span><span class="text-[9px] uppercase tracking-tighter">Check-out</span>`;
+                            cellClass = "bg-primary text-on-primary h-20 p-2 rounded-r-xl flex flex-col justify-between items-end cursor-pointer shadow-md";
+                            innerHtml = `<span class="text-xs font-bold">${i}</span><span class="text-[9px] uppercase tracking-tighter bg-on-primary/20 px-1 rounded text-center">Check-out</span>`;
                         } else if (isInRange) {
-                            cellClass = "bg-primary/90 text-on-primary h-24 p-3 flex items-center justify-center cursor-pointer";
+                            cellClass = "bg-primary/85 text-on-primary h-20 p-2 flex items-center justify-center cursor-pointer";
+                        } else {
+                            cellClass = "bg-surface-container-lowest h-20 p-2 hover:bg-surface-container-high transition-colors cursor-pointer text-on-surface flex flex-col justify-between";
+                            innerHtml = `
+                                <span class="text-xs font-bold">${i}</span>
+                                <span class="text-[8px] text-secondary font-bold uppercase tracking-tight">Tersedia</span>
+                            `;
                         }
                         grid.insertAdjacentHTML('beforeend', `<div class="${cellClass}" onclick="handleDateClick(${time})">${innerHtml}</div>`);
                     }
@@ -536,39 +593,11 @@
                 const totalCells = firstDay + daysInMonth;
                 const remaining = (7 - (totalCells % 7)) % 7;
                 for (let i = 1; i <= remaining; i++) {
-                    grid.insertAdjacentHTML('beforeend', `<div class="bg-surface-container-low h-24 p-3 opacity-30 text-on-surface-variant cursor-not-allowed">${i}</div>`);
+                    grid.insertAdjacentHTML('beforeend', `<div class="bg-surface-container-low/50 h-20 p-2 opacity-25 text-on-surface-variant cursor-not-allowed"></div>`);
                 }
             }
 
-            window.selectRoom = function(id, name, price, imageUrl, element) {
-                document.getElementById('no-room-selected').style.display = 'none';
-                document.getElementById('selected-room-info').style.display = 'flex';
-                document.getElementById('price-breakdown').style.display = 'block';
-                
-                selectedRoomPrice = price;
-                
-                document.getElementById('summary-image').src = imageUrl;
-                document.getElementById('summary-name').innerText = name;
-                
-                updateNightsAndPrice();
-
-                document.getElementById('input-room-id').value = id;
-                
-                const btn = document.getElementById('continue-btn');
-                btn.disabled = false;
-                btn.classList.remove('opacity-50', 'cursor-not-allowed');
-                btn.classList.add('hover:opacity-90', 'active:scale-[0.98]');
-
-                document.querySelectorAll('.room-card').forEach(card => card.classList.remove('ring-4', 'ring-primary'));
-                if(element) {
-                    element.classList.add('ring-4', 'ring-primary');
-                }
-                
-                // Re-render calendar to show fully booked dates for this room
-                renderCalendar();
-            };
-
-            // Initialize calendar and summary
+            // Inisialisasi awal
             updateNightsAndPrice();
             renderCalendar();
             

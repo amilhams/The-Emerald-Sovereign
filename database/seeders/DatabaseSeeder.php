@@ -17,6 +17,13 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt('admin123'),
             'role' => 'admin',
         ]);
+
+        User::create([
+            'name' => 'Front Desk Receptionist',
+            'email' => 'resepsionis',
+            'password' => bcrypt('resepsionis123'),
+            'role' => 'receptionist',
+        ]);
         \App\Models\Room::create([
             'name' => 'The Canopy Suite',
             'capacity' => 2,

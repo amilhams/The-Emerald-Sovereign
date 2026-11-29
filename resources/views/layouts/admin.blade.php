@@ -99,9 +99,29 @@
                 <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.dashboard') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>dashboard</span>
                 <span>Dashboard</span>
             </a>
+            <a class="{{ request()->routeIs('admin.reservations*') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.reservations') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.reservations*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>book_online</span>
+                <span>Reservations</span>
+            </a>
             <a class="{{ request()->routeIs('admin.rooms') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.rooms') }}">
                 <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.rooms') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>bed</span>
                 <span>Room Inventory</span>
+            </a>
+            <a class="{{ request()->routeIs('admin.cancellations') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.cancellations') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.cancellations') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>cancel</span>
+                <span>Cancellations</span>
+            </a>
+            <a class="{{ request()->routeIs('admin.refunds') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.refunds') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.refunds') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>payments</span>
+                <span>Refunds</span>
+            </a>
+            <a class="{{ request()->routeIs('admin.reschedules') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.reschedules') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.reschedules') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>event_repeat</span>
+                <span>Reschedules</span>
+            </a>
+            <a class="{{ request()->routeIs('admin.email_logs') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.email_logs') }}">
+                <span class="material-symbols-outlined text-[20px]" {!! request()->routeIs('admin.email_logs') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>mark_email_read</span>
+                <span>Email Logs</span>
             </a>
         </nav>
         <div class="pt-6 mt-auto">
