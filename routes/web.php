@@ -91,8 +91,20 @@ Route::get('/cron/booking-cleanup/{secret}', function ($secret) {
     if ($secret !== env('CRON_SECRET_TOKEN', 'kunci-hotel-rahasia-2026')) {
         abort(403, 'Unauthorized');
     }
-    \Illuminate\Support\Facades\Artisan::call('booking:cleanup');
-    return response()->json(['status' => 'success', 'message' => 'Booking cleanup executed successfully']);
+
+    try {
+        \Illuminate\Support\Facades\Artisan::call('booking:cleanup');
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Booking cleanup executed successfully',
+            'output'  => \Illuminate\Support\Facades\Artisan::output(),
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status'  => 'error',
+            'message' => $e->getMessage(),
+        ], 500);
+    }
 });
 
 /*
