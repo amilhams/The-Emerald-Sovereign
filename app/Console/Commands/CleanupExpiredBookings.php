@@ -15,7 +15,7 @@ class CleanupExpiredBookings extends Command
     /**
      * The console command description.
      */
-    protected $description = 'Auto-expire unpaid bookings (24h) and auto-checkout past reservations';
+    protected $description = 'Auto-expire unpaid bookings and auto-checkout past reservations';
 
     /**
      * Execute the console command.
@@ -24,7 +24,7 @@ class CleanupExpiredBookings extends Command
     {
         $this->info('=== Booking Cleanup ===');
 
-        // 1. Expire unpaid bookings yang melewati batas 24 jam
+        // 1. Expire unpaid bookings yang melewati batas waktu pembayaran
         $this->expireUnpaidBookings();
 
         // 2. Auto-checkout booking yang tanggal check_out-nya sudah lewat
@@ -34,11 +34,14 @@ class CleanupExpiredBookings extends Command
     }
 
     /**
-     * Soft-delete PENDING/INVOICED bookings yang sudah melewati batas waktu pembayaran.
+     * Tandai expired pada booking pending_payment yang sudah melewati batas waktu pembayaran.
      */
     private function expireUnpaidBookings()
     {
-        $expiredBookings = Booking::expired()->get();
+        $expiredBookings = Booking::where('status', 'pending_payment')
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->get();
 
         if ($expiredBookings->isEmpty()) {
             $this->line('  No expired bookings found.');
@@ -47,9 +50,8 @@ class CleanupExpiredBookings extends Command
 
         $count = 0;
         foreach ($expiredBookings as $booking) {
-            $booking->status = 'REJECTED';
+            $booking->status = 'expired';
             $booking->save();
-            $booking->delete(); // Soft delete — stok kembali tersedia
 
             $count++;
             $this->line("  Expired: #{$booking->booking_code} (created {$booking->created_at->diffForHumans()})");
@@ -59,14 +61,14 @@ class CleanupExpiredBookings extends Command
     }
 
     /**
-     * Ubah status CONFIRMED menjadi COMPLETED jika tanggal check_out sudah lewat.
+     * Ubah status confirmed menjadi checked_out jika tanggal check_out sudah lewat.
      * Ini membebaskan stok kamar secara otomatis.
      */
     private function autoCheckoutPastBookings()
     {
         $today = now()->format('Y-m-d');
 
-        $pastBookings = Booking::where('status', 'CONFIRMED')
+        $pastBookings = Booking::whereIn('status', ['confirmed', 'CONFIRMED'])
             ->where('check_out', '<=', $today)
             ->get();
 
@@ -77,11 +79,11 @@ class CleanupExpiredBookings extends Command
 
         $count = 0;
         foreach ($pastBookings as $booking) {
-            $booking->status = 'COMPLETED';
+            $booking->status = 'checked_out';
             $booking->save();
 
             $count++;
-            $this->line("  Checked out: #{$booking->booking_code} ({$booking->room->name}, {$booking->check_in} - {$booking->check_out})");
+            $this->line("  Checked out: #{$booking->booking_code} ({$booking->room->room_number}, {$booking->check_in} - {$booking->check_out})");
         }
 
         $this->info("✓ {$count} booking(s) auto-checked-out. Room stock released.");
