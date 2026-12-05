@@ -330,6 +330,29 @@
             let currentYear = today.getFullYear();
             let selectionStep = 0; // 0 = ready for checkin, 1 = ready for checkout
 
+            // Pre-fill tanggal dari parameter URL beranda (?checkin=...&checkout=...)
+            (function initDatesFromQuery() {
+                const params = new URLSearchParams(window.location.search);
+                const ciParam = params.get('checkin');
+                const coParam = params.get('checkout');
+                if (ciParam && coParam) {
+                    const ciParts = ciParam.split('-').map(Number);
+                    const coParts = coParam.split('-').map(Number);
+                    if (ciParts.length === 3 && coParts.length === 3) {
+                        const ci = new Date(ciParts[0], ciParts[1] - 1, ciParts[2]);
+                        const co = new Date(coParts[0], coParts[1] - 1, coParts[2]);
+                        ci.setHours(0, 0, 0, 0);
+                        co.setHours(0, 0, 0, 0);
+                        if (!isNaN(ci.getTime()) && !isNaN(co.getTime()) && ci >= today && co > ci) {
+                            checkinDate = ci;
+                            checkoutDate = co;
+                            currentMonth = ci.getMonth();
+                            currentYear = ci.getFullYear();
+                        }
+                    }
+                }
+            })();
+
             function formatDisplayDate(d) {
                 if (!d) return "-";
                 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
