@@ -122,7 +122,7 @@
                     </div>
 
                     <!-- Meta Info Grid & Paid Stamp -->
-                    <div class="grid grid-cols-2 gap-4 bg-surface-low p-4 rounded-xl border border-outline-variant/15 items-center">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface-low p-4 rounded-xl border border-outline-variant/15 items-start sm:items-center">
                         <div class="space-y-0.5">
                             <span class="text-[9px] font-bold uppercase tracking-wider text-gray-400 block">Status Transaksi</span>
                             <div>
@@ -131,7 +131,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="space-y-0.5 text-right">
+                        <div class="space-y-0.5 sm:text-right">
                             @php
                                 $payment = $booking->successfulPayment ?? $booking->payments()->where('internal_status', 'paid')->latest()->first();
                                 $paidAt = $payment->paid_at ?? $booking->updated_at;
@@ -147,27 +147,27 @@
                     </div>
 
                     <!-- Bill From & Received From -->
-                    <div class="grid grid-cols-2 gap-6 text-xs">
-                        <div class="space-y-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 text-xs">
+                        <div class="space-y-1 min-w-0">
                             <h3 class="text-[9px] font-headline uppercase tracking-[0.2em] text-gray-400 font-extrabold">Diterbitkan Oleh</h3>
                             <div class="leading-snug text-gray-700">
                                 <p class="font-bold text-xs text-primary">The Emerald Sovereign Hotel</p>
                                 <p>Jl. Sovereign Boulevard No. 1, Jakarta</p>
-                                <p class="text-gray-500 text-[11px]">reservations@theemeraldsovereign.com</p>
+                                <p class="text-gray-500 text-[11px] break-all">reservations@theemeraldsovereign.com</p>
                             </div>
                         </div>
-                        <div class="space-y-1 text-right">
+                        <div class="space-y-1 sm:text-right min-w-0">
                             <h3 class="text-[9px] font-headline uppercase tracking-[0.2em] text-gray-400 font-extrabold">Diterima Dari</h3>
                             <div class="leading-snug text-gray-700">
-                                <p class="font-bold text-xs text-primary">{{ $booking->guest_name }}</p>
-                                <p>{{ $booking->guest_email }}</p>
+                                <p class="font-bold text-xs text-primary break-words">{{ $booking->guest_name }}</p>
+                                <p class="break-all">{{ $booking->guest_email }}</p>
                                 <p class="text-gray-500 text-[11px]">{{ $booking->guest_phone ?? '-' }}</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Table of Items -->
-                    <div class="overflow-hidden border border-outline-variant/20 rounded-xl">
+                    <div class="overflow-x-auto border border-outline-variant/20 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-surface-low border-b border-outline-variant/20 text-gray-600 font-bold uppercase tracking-wider text-[9px]">

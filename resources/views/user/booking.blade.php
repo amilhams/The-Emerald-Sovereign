@@ -85,22 +85,14 @@
     </style>
 </head>
 <body class="bg-background text-on-surface selection:bg-tertiary-fixed-dim selection:text-primary">
-    <header class="w-full bg-primary py-8 px-8 md:px-12 flex justify-between items-center z-50">
-        <a href="/" class="font-headline text-2xl font-bold tracking-tighter text-surface-container-lowest">
-            THE EMERALD SOVEREIGN
-        </a>
-        <a class="font-label text-[11px] uppercase tracking-widest text-surface-container-lowest opacity-70 hover:opacity-100 transition-opacity flex items-center gap-2" href="/rooms">
-            <span class="material-symbols-outlined text-sm">arrow_back</span>
-            Back to Suites
-        </a>
-    </header>
+    @include('components.navbar')
     
-    <main class="max-w-screen-2xl mx-auto px-6 md:px-12 py-16 md:py-24">
+    <main class="max-w-screen-2xl mx-auto px-4 sm:px-6 md:px-12 py-10 md:py-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
             <div class="lg:col-span-7 space-y-20">
                 <section>
                     <span class="font-label text-[11px] uppercase tracking-[0.2em] text-on-surface-variant mb-4 block">Secure Checkout</span>
-                    <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight text-primary mb-8 leading-[1.1]">
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-primary mb-6 md:mb-8 leading-[1.1]">
                         Complete Your <br/><span class="text-on-primary-container italic font-normal">Reservation</span>
                     </h1>
                     <p class="text-on-surface-variant max-w-lg leading-relaxed text-lg">

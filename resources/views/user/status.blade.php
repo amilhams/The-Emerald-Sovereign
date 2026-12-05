@@ -13,17 +13,17 @@
     <!-- Main Booking Card -->
     @if(!isset($booking))
     {{-- No booking code provided — show a lookup form --}}
-    <div class="bg-surface-container-lowest rounded-xl shadow-[0_20px_40px_rgba(8,39,23,0.04)] p-10 md:p-16 text-center max-w-2xl mx-auto">
+    <div class="bg-surface-container-lowest rounded-xl shadow-[0_20px_40px_rgba(8,39,23,0.04)] p-6 sm:p-10 md:p-16 text-center max-w-2xl mx-auto">
         <div class="w-20 h-20 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-6">
             <span class="material-symbols-outlined text-[40px] text-primary">receipt_long</span>
         </div>
         <h2 class="font-headline text-2xl font-extrabold text-primary mb-3">Track Your Reservation</h2>
-        <p class="text-on-surface-variant mb-8">Enter your booking code to check the status of your reservation.</p>
-        <div class="flex gap-3 max-w-sm mx-auto">
+        <p class="text-on-surface-variant mb-8 text-sm sm:text-base">Enter your booking code to check the status of your reservation.</p>
+        <div class="flex flex-col sm:flex-row gap-3 max-w-sm mx-auto">
             <input type="text" id="booking-code-input" placeholder="e.g. ESH-ABC1234"
-                class="flex-1 bg-surface-container border-none rounded-xl px-5 py-3 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                class="w-full flex-1 bg-surface-container border-none rounded-xl px-5 py-3 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 required/>
-            <button onclick="searchBooking()" class="bg-primary text-on-primary px-6 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity">
+            <button onclick="searchBooking()" class="w-full sm:w-auto shrink-0 bg-primary text-on-primary px-6 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity">
                 Search
             </button>
         </div>
@@ -208,20 +208,20 @@
         </div>
         
         <!-- Payment & Details -->
-        <div class="p-8 md:p-10 grid md:grid-cols-2 gap-12">
-            <div class="space-y-6">
+        <div class="p-5 sm:p-8 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+            <div class="space-y-6 min-w-0">
                 <h3 class="font-headline text-lg font-bold flex items-center gap-2">
                     <span class="material-symbols-outlined text-tertiary-fixed-dim">receipt</span>
                     Detail Pemesanan
                 </h3>
-                <div class="bg-surface-container-high/50 p-6 rounded-xl space-y-4">
-                    <div class="grid grid-cols-2 gap-y-3 text-sm">
+                <div class="bg-surface-container-high/50 p-4 sm:p-6 rounded-xl space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 sm:gap-y-3 text-sm">
                         <span class="text-on-surface-variant">Kode Booking:</span>
-                        <span class="font-bold text-primary">{{ $booking->booking_code }}</span>
+                        <span class="font-bold text-primary break-all">{{ $booking->booking_code }}</span>
                         <span class="text-on-surface-variant">Nama Tamu:</span>
-                        <span class="font-semibold">{{ $booking->guest_name }}</span>
+                        <span class="font-semibold break-words">{{ $booking->guest_name }}</span>
                         <span class="text-on-surface-variant">Email Tamu:</span>
-                        <span class="font-semibold">{{ $booking->guest_email }}</span>
+                        <span class="font-semibold break-all">{{ $booking->guest_email }}</span>
                         <span class="text-on-surface-variant">Check-In:</span>
                         <span class="font-semibold">{{ \Carbon\Carbon::parse($booking->check_in)->format('d M Y') }}</span>
                         <span class="text-on-surface-variant">Check-Out:</span>
