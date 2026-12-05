@@ -89,7 +89,7 @@
                 <span class="material-symbols-outlined text-[18px] p-1.5 bg-surface-low rounded-full group-hover:-translate-x-1 transition-transform">arrow_back</span>
                 <span>Kembali ke Status Reservasi</span>
             </a>
-            <div class="flex items-center gap-3">
+            <div class="hidden sm:flex items-center gap-3">
                 <button onclick="window.print()" class="bg-primary text-gold px-4 py-2 rounded-xl font-headline font-bold text-xs tracking-wider uppercase hover:bg-primary-container transition flex items-center gap-2 shadow-md">
                     <span class="material-symbols-outlined text-[16px]">print</span>
                     <span>Download / Cetak PDF</span>
@@ -97,8 +97,23 @@
             </div>
         </header>
 
+        <!-- Mobile Portrait Download-Only Card -->
+        <div class="sm:hidden no-print bg-white rounded-2xl shadow-xl border border-outline-variant/20 p-6 text-center space-y-5">
+            <div class="w-16 h-16 bg-surface-low rounded-full flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-3xl text-primary">receipt_long</span>
+            </div>
+            <div>
+                <h1 class="font-headline text-xl font-extrabold text-primary">Official Receipt</h1>
+                <p class="text-xs text-gray-500 font-mono mt-1">#{{ $booking->booking_code }}</p>
+            </div>
+            <button onclick="window.print()" class="w-full bg-primary text-gold px-5 py-3.5 rounded-xl font-headline font-bold text-xs tracking-wider uppercase hover:bg-primary-container transition flex items-center justify-center gap-2 shadow-md">
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                <span>Download / Cetak PDF</span>
+            </button>
+        </div>
+
         <!-- Main Receipt Document Canvas -->
-        <main class="w-full flex justify-center">
+        <main class="hidden sm:flex w-full justify-center">
             <div class="receipt-card w-full bg-white shadow-xl rounded-2xl overflow-hidden relative border border-outline-variant/30">
                 
                 <!-- Gold Accent Top Border -->

@@ -156,17 +156,17 @@
                     }
                 @endphp
                 <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_20px_40px_rgba(8,39,23,0.06)] border border-outline-variant/10">
-                    <div class="relative h-60 w-full overflow-hidden bg-surface-container">
+                    <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-surface-container">
                         <img alt="{{ $roomName }}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" src="{{ $roomImage }}" onerror="this.src='/images/riverside.jpg'"/>
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                         <div class="absolute bottom-4 left-4 bg-primary/95 text-surface-container-lowest px-4 py-2 rounded-lg text-xs font-label uppercase tracking-widest backdrop-blur-sm shadow-md font-bold">
                             {{ $roomName }}
                         </div>
                     </div>
-                    <div class="p-8 space-y-8">
-                        <div class="flex justify-between items-start border-b border-surface-container pb-8">
+                    <div class="p-5 sm:p-6 space-y-5 sm:space-y-6">
+                        <div class="flex justify-between items-start border-b border-surface-container pb-5 sm:pb-6">
                             <div>
-                                <h3 class="text-xl font-bold text-primary">Stay Details</h3>
+                                <h3 class="text-lg sm:text-xl font-bold text-primary">Stay Details</h3>
                                 <p class="text-sm text-on-surface-variant">{{ \Carbon\Carbon::parse($checkin)->format('M d') }} — {{ \Carbon\Carbon::parse($checkout)->format('M d, Y') }}</p>
                             </div>
                             <div class="text-right">
@@ -183,14 +183,14 @@
                                 <span class="font-medium text-primary">Rp {{ number_format($tax, 0, ',', '.') }}</span>
                             </div>
                         </div>
-                        <div class="pt-8 border-t border-surface-container flex justify-between items-end">
+                        <div class="pt-5 sm:pt-6 border-t border-surface-container flex justify-between items-end">
                             <div>
                                 <span class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1">Total Balance</span>
-                                <span class="text-4xl font-extrabold text-primary tracking-tighter">Rp {{ number_format($totalPrice, 0, ',', '.') }}</span>
+                                <span class="text-2xl sm:text-3xl font-extrabold text-primary tracking-tighter">Rp {{ number_format($totalPrice, 0, ',', '.') }}</span>
                             </div>
                             <span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">verified</span>
                         </div>
-                        <button onclick="document.getElementById('submit-booking-btn').click()" class="w-full py-5 bg-tertiary-fixed-dim hover:bg-tertiary-fixed text-on-tertiary-fixed font-bold rounded-xl transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-3">
+                        <button onclick="document.getElementById('submit-booking-btn').click()" class="w-full py-3.5 sm:py-4 bg-tertiary-fixed-dim hover:bg-tertiary-fixed text-on-tertiary-fixed font-bold rounded-xl transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-3 text-sm sm:text-base">
                             Confirm Reservation
                             <span class="material-symbols-outlined text-lg">arrow_forward</span>
                         </button>

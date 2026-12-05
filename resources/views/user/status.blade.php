@@ -126,7 +126,7 @@
         </div>
         
         <!-- Step Indicator / Progress Bar Responsive -->
-        <div class="px-6 md:px-10 py-10 bg-surface-container-low">
+        <div class="px-5 sm:px-6 md:px-10 py-6 sm:py-10 bg-surface-container-low">
             <div class="relative max-w-4xl mx-auto">
                 <!-- Baris Garis Background -->
                 <div class="absolute top-5 left-4 right-4 h-1.5 bg-outline-variant/30 rounded-full"></div>
@@ -141,7 +141,7 @@
                             <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Terkonfirmasi</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Terkonfirmasi</span>
                         </div>
 
                         <!-- Step 2: Pembatalan Diajukan -->
@@ -149,7 +149,7 @@
                             <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">cancel</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Batal / Refund</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Batal / Refund</span>
                         </div>
 
                         <!-- Step 3: Proses Refund / Otorisasi -->
@@ -157,7 +157,7 @@
                             <div class="w-10 h-10 rounded-full {{ ($isRefundSubmitted || $isRefundDone || $progressPercent >= 65) ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" {{ ($isRefundSubmitted || $isRefundDone) ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>hourglass_top</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ ($isRefundSubmitted || $isRefundDone || $progressPercent >= 65) ? 'text-primary' : 'text-on-surface-variant' }} text-center">Proses Refund</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ ($isRefundSubmitted || $isRefundDone || $progressPercent >= 65) ? 'text-primary' : 'text-on-surface-variant' }} text-center">Proses Refund</span>
                         </div>
 
                         <!-- Step 4: Transaksi Selesai -->
@@ -165,7 +165,7 @@
                             <div class="w-10 h-10 rounded-full {{ $progressPercent == 100 ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" {{ $progressPercent == 100 ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>task_alt</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $progressPercent == 100 ? 'text-primary' : 'text-on-surface-variant' }} text-center">Transaksi Selesai</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $progressPercent == 100 ? 'text-primary' : 'text-on-surface-variant' }} text-center">Transaksi Selesai</span>
                         </div>
                     </div>
                 @else
@@ -176,7 +176,7 @@
                             <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Pending</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest text-primary text-center">Pending</span>
                         </div>
 
                         <!-- Step 2: Confirmed -->
@@ -184,7 +184,7 @@
                             <div class="w-10 h-10 rounded-full {{ $booking->isPaid() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" {{ $booking->isPaid() ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>payments</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isPaid() ? 'text-primary' : 'text-on-surface-variant' }} text-center">Confirmed</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isPaid() ? 'text-primary' : 'text-on-surface-variant' }} text-center">Confirmed</span>
                         </div>
 
                         <!-- Step 3: Checked-In -->
@@ -192,7 +192,7 @@
                             <div class="w-10 h-10 rounded-full {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10">
                                 <span class="material-symbols-outlined text-[20px]" {{ in_array($booking->status, ['checked_in', 'checked_out']) ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>key</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'text-primary' : 'text-on-surface-variant' }} text-center">Checked-In</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ in_array($booking->status, ['checked_in', 'checked_out']) ? 'text-primary' : 'text-on-surface-variant' }} text-center">Checked-In</span>
                         </div>
 
                         <!-- Step 4: Checked-Out -->
@@ -200,7 +200,7 @@
                             <div class="w-10 h-10 rounded-full {{ $booking->isCheckedOut() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest border-2 border-outline-variant text-on-surface-variant' }} flex items-center justify-center z-10 shadow-lg">
                                 <span class="material-symbols-outlined text-[20px]" {{ $booking->isCheckedOut() ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' }}>luggage</span>
                             </div>
-                            <span class="mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isCheckedOut() ? 'text-primary' : 'text-on-surface-variant' }} text-center">Checked-Out</span>
+                            <span class="hidden sm:block mt-3 font-headline text-[11px] font-extrabold uppercase tracking-widest {{ $booking->isCheckedOut() ? 'text-primary' : 'text-on-surface-variant' }} text-center">Checked-Out</span>
                         </div>
                     </div>
                 @endif
