@@ -87,7 +87,7 @@
         <div class="space-y-8">
             <div class="space-y-4">
                 <span class="text-on-secondary-container font-label text-xs uppercase tracking-[0.3em] font-bold">Our Philosophy</span>
-                <h2 class="text-5xl font-extrabold text-primary tracking-tighter leading-tight">A Design Led By The Soul Of Nature</h2>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tighter leading-tight">A Design Led By The Soul Of Nature</h2>
             </div>
             <p class="text-on-surface-variant text-lg leading-relaxed font-light">
                 The Emerald Sovereign was born from the idea that luxury should be a sensory experience. Our architecture follows the natural contours of the land, using local materials that age beautifully with time. 

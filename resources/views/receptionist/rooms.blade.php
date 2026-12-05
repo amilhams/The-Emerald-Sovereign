@@ -4,7 +4,7 @@
 
 @section('content')
     <!-- Main Content Canvas -->
-    <main class="flex-1 min-w-0 bg-surface-container-low p-8 lg:p-12 overflow-y-auto h-screen">
+    <main class="flex-1 min-w-0 bg-surface-container-low p-4 sm:p-6 md:p-8 lg:p-12 overflow-y-auto md:h-screen">
         <!-- Page Header (Tanpa tombol Add Room Unit) -->
         <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12">
             <div>

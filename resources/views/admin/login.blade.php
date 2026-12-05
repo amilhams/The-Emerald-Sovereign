@@ -103,7 +103,7 @@
             </div>
 
             <!-- Form Side -->
-            <div class="flex flex-col justify-center p-12 md:p-24 bg-surface-container-lowest">
+            <div class="flex flex-col justify-center p-6 sm:p-12 md:p-24 bg-surface-container-lowest">
                 <div class="max-w-sm mx-auto w-full">
                     <header class="mb-12">
                         <span class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-4 block">Administrative Portal</span>

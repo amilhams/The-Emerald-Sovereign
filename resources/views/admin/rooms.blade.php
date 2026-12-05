@@ -4,7 +4,7 @@
 
 @section('content')
     <!-- Main Content Canvas -->
-    <main class="flex-1 min-w-0 bg-surface-container-low p-8 lg:p-12 overflow-y-auto h-screen">
+    <main class="flex-1 min-w-0 bg-surface-container-low p-4 sm:p-6 md:p-8 lg:p-12 overflow-y-auto md:h-screen">
         <!-- Page Header -->
         <header class="flex justify-between items-end mb-12">
             <div>

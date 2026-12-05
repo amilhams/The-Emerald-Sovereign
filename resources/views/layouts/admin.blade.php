@@ -84,15 +84,37 @@
         h1, h2, h3, .headline { font-family: 'Manrope', sans-serif; }
     </style>
 </head>
-<body class="bg-background text-on-surface min-h-screen flex">
-    <!-- Sidebar Navigation -->
-    <aside class="hidden md:flex flex-col h-screen w-72 bg-[#082717] text-white p-6 space-y-4 shadow-2xl z-10 sticky top-0">
-        <div class="flex items-center gap-3 mb-10 mt-2">
-            <img src="{{ asset('images/logo.svg') }}" alt="The Emerald Sovereign Logo" class="h-10 w-auto object-contain shrink-0" />
-            <div class="flex flex-col justify-center">
-                <span class="font-['Manrope'] text-sm font-extrabold tracking-tighter text-[#e3c281] leading-none">THE EMERALD SOVEREIGN</span>
-                <span class="font-['Manrope'] text-[8px] font-semibold tracking-[0.25em] text-white/70 uppercase mt-1">Admin Portal</span>
+<body class="bg-background text-on-surface min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+    <!-- Mobile Header -->
+    <header class="md:hidden sticky top-0 z-30 flex items-center justify-between bg-[#082717] text-white px-4 py-3 shadow-lg">
+        <div class="flex items-center gap-3 min-w-0">
+            <img src="{{ asset('images/logo.svg') }}" alt="The Emerald Sovereign Logo" class="h-8 w-auto object-contain shrink-0" />
+            <div class="flex flex-col justify-center min-w-0">
+                <span class="font-['Manrope'] text-xs font-extrabold tracking-tighter text-[#e3c281] leading-none truncate">THE EMERALD SOVEREIGN</span>
+                <span class="font-['Manrope'] text-[8px] font-semibold tracking-[0.2em] text-white/70 uppercase mt-0.5">Admin Portal</span>
             </div>
+        </div>
+        <button type="button" onclick="toggleAdminMobileMenu()" class="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors" aria-label="Open menu">
+            <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+    </header>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="admin-mobile-backdrop" onclick="toggleAdminMobileMenu()" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden backdrop-blur-xs"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full md:translate-x-0 md:static md:flex flex-col h-screen bg-[#082717] text-white p-6 space-y-4 shadow-2xl md:z-10 md:sticky md:top-0 transition-transform duration-300 ease-in-out overflow-y-auto">
+        <div class="flex items-center justify-between mb-6 md:mb-10 mt-2">
+            <div class="flex items-center gap-3">
+                <img src="{{ asset('images/logo.svg') }}" alt="The Emerald Sovereign Logo" class="h-10 w-auto object-contain shrink-0" />
+                <div class="flex flex-col justify-center">
+                    <span class="font-['Manrope'] text-sm font-extrabold tracking-tighter text-[#e3c281] leading-none">THE EMERALD SOVEREIGN</span>
+                    <span class="font-['Manrope'] text-[8px] font-semibold tracking-[0.25em] text-white/70 uppercase mt-1">Admin Portal</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleAdminMobileMenu()" class="md:hidden p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10" aria-label="Close menu">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
         </div>
         <nav class="flex-1 space-y-3">
             <a class="{{ request()->routeIs('admin.dashboard') ? 'bg-[#e3c281] text-[#082717] shadow-lg shadow-[#e3c281]/20' : 'text-white/60 hover:bg-white/10 hover:text-white' }} flex items-center gap-4 px-5 py-3.5 rounded-xl transition-all duration-300 font-['Manrope'] font-bold text-sm tracking-wide" href="{{ route('admin.dashboard') }}">
@@ -147,6 +169,13 @@
 
     <!-- Floating Help Button (Contextual Support) -->
 
-    
+    <script>
+        function toggleAdminMobileMenu() {
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('admin-mobile-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+    </script>
 </body>
 </html>

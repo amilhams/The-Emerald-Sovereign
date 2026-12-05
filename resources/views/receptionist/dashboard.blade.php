@@ -7,7 +7,7 @@
     <!-- Main Content Area -->
     <main class="flex-1 flex flex-col min-w-0">
         <!-- Header Section -->
-        <header class="pt-12 px-12 pb-8">
+        <header class="pt-6 md:pt-12 px-4 sm:px-6 md:px-12 pb-6 md:pb-8">
             <div class="flex justify-between items-end">
                 <div>
                     <span class="font-['Manrope'] text-[10px] uppercase tracking-[0.3em] font-bold text-[#bcefc5] mb-3 block">Front Desk Portal</span>
@@ -18,8 +18,8 @@
         </header>
 
         <!-- Table Container -->
-        <div class="px-12 pb-24">
-            <div class="bg-surface-container-lowest rounded-2xl shadow-[0_20px_40px_rgba(8,39,23,0.06)] overflow-hidden">
+        <div class="px-4 sm:px-6 md:px-12 pb-12 md:pb-24">
+            <div class="bg-surface-container-lowest rounded-2xl shadow-[0_20px_40px_rgba(8,39,23,0.06)] overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-surface-container-low">
