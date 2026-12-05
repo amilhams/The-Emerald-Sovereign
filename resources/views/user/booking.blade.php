@@ -87,7 +87,7 @@
 <body class="bg-background text-on-surface selection:bg-tertiary-fixed-dim selection:text-primary">
     @include('components.navbar')
     
-    <main class="max-w-screen-2xl mx-auto px-4 sm:px-6 md:px-12 py-10 md:py-24">
+    <main class="max-w-screen-2xl mx-auto px-6 sm:px-8 md:px-12 py-10 md:py-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
             <div class="lg:col-span-7 space-y-20">
                 <section>

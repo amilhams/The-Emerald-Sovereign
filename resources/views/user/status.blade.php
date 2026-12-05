@@ -74,14 +74,14 @@
         </div>
         @else 
         <!-- Card Header: Status & Info -->
-        <div class="p-8 md:p-10 border-b border-outline-variant/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div class="flex items-center gap-5">
+        <div class="p-5 sm:p-8 md:p-10 border-b border-outline-variant/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 w-full md:w-auto">
                 <div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
                     <img class="w-full h-full object-cover" src="{{ $booking->room->roomType->image_url ?? $booking->room->image_url ?? '/images/riverside.jpg' }}"/>
                 </div>
-                <div>
-                    <div class="flex items-center gap-3 mb-1">
-                        <h2 class="font-headline text-xl font-bold">{{ $booking->room->roomType->name ?? $booking->room->name ?? 'Room' }}</h2>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
+                        <h2 class="font-headline text-lg sm:text-xl font-bold">{{ $booking->room->roomType->name ?? $booking->room->name ?? 'Room' }}</h2>
                         @if($isRefundDone)
                             <span class="inline-flex items-center rounded-full bg-secondary-container px-3 py-1 text-xs font-bold tracking-wider uppercase text-on-secondary-container">
                                 Refund Selesai
@@ -100,24 +100,24 @@
                             </span>
                         @endif
                     </div>
-                    <p class="text-on-surface-variant text-sm font-medium">
+                    <p class="text-on-surface-variant text-xs sm:text-sm font-medium leading-relaxed">
                         Reservation #{{ $booking->booking_code }} • Room {{ $booking->room->room_number ?? '-' }} • 
                         {{ \Carbon\Carbon::parse($booking->check_in)->format('M d') }} - {{ \Carbon\Carbon::parse($booking->check_out)->format('M d, Y') }}
                     </p>
                 </div>
             </div>
-            <div class="flex gap-3">
-                <a href="{{ route('booking.invoice', $booking->booking_code) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 border border-outline-variant/30 text-primary text-sm font-bold uppercase tracking-wider rounded-md hover:bg-surface-container-low transition-colors">
+            <div class="flex flex-wrap sm:flex-nowrap gap-3 w-full md:w-auto">
+                <a href="{{ route('booking.invoice', $booking->booking_code) }}" target="_blank" class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 border border-outline-variant/30 text-primary text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md hover:bg-surface-container-low transition-colors">
                     <span class="material-symbols-outlined text-[18px]">download</span>
                     Invoice
                 </a>
                 @if($booking->isPaid())
-                <a href="{{ route('booking.receipt', $booking->booking_code) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 border border-outline-variant/30 text-primary text-sm font-bold uppercase tracking-wider rounded-md hover:bg-surface-container-low transition-colors">
+                <a href="{{ route('booking.receipt', $booking->booking_code) }}" target="_blank" class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 border border-outline-variant/30 text-primary text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md hover:bg-surface-container-low transition-colors">
                     <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     Receipt
                 </a>
                 @else
-                <button class="inline-flex items-center gap-2 px-4 py-2 border border-outline-variant/30 text-primary text-sm font-bold uppercase tracking-wider rounded-md opacity-50 cursor-not-allowed" title="Available after payment confirmation">
+                <button class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 border border-outline-variant/30 text-primary text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md opacity-50 cursor-not-allowed" title="Available after payment confirmation">
                     <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     Receipt
                 </button>
