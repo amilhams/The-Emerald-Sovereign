@@ -92,7 +92,7 @@
 <body class="text-on-surface">
     @include('components.navbar')
 
-    <main class="max-w-screen-2xl mx-auto px-4 md:px-12 py-8 md:py-16">
+    <main class="max-w-screen-2xl mx-auto px-6 sm:px-8 md:px-12 py-8 md:py-16">
         @if(session('error'))
         <div class="mb-8 p-4 bg-error-container text-error rounded-xl font-medium text-sm flex items-center gap-3 border border-error/30 shadow-sm">
             <span class="material-symbols-outlined text-[22px]">error</span>
@@ -106,7 +106,7 @@
                 
                 <div>
                     <span class="font-label text-[11px] uppercase tracking-[0.15em] text-on-surface-variant font-semibold">Your Journey Begins Here</span>
-                    <h1 class="text-5xl font-extrabold tracking-tight text-primary mt-4 mb-6 leading-tight">Select Your Sanctuary</h1>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-primary mt-4 mb-6 leading-tight">Select Your Sanctuary</h1>
                     <p class="text-on-surface-variant max-w-2xl leading-relaxed">Pilih tipe kamar yang Anda sukai terlebih dahulu, kemudian tentukan tanggal menginap pada kalender ketersediaan.</p>
                 </div>
 
@@ -116,7 +116,7 @@
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm">1</span>
                             <div>
-                                <h2 class="text-2xl font-bold tracking-tight text-primary">Pilih Tipe Kamar</h2>
+                                <h2 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-primary">Pilih Tipe Kamar</h2>
                                 <p class="text-xs text-on-surface-variant">Klik salah satu kamar di bawah untuk membuka pilihan tanggal pada kalender.</p>
                             </div>
                         </div>
@@ -167,11 +167,11 @@
                 
                 <!-- Step 2: Calendar Section (PILIH TANGGAL SETELAH TIPE KAMAR DIPILIH) -->
                 <div class="space-y-6" id="section-calendar">
-                    <div class="flex items-center justify-between border-b border-outline-variant/15 pb-4">
+                    <div class="flex items-center justify-between border-b border-outline-variant/15 pb-4 px-2 sm:px-0">
                         <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-full bg-surface-container-highest text-primary font-bold text-sm flex items-center justify-center" id="step-calendar-num">2</span>
+                            <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-bold text-sm flex items-center justify-center shrink-0" id="step-calendar-num">2</span>
                             <div>
-                                <h2 class="text-2xl font-bold tracking-tight text-primary">Pilih Tanggal Menginap</h2>
+                                <h2 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-primary">Pilih Tanggal Menginap</h2>
                                 <p class="text-xs text-on-surface-variant" id="calendar-instruction">Silakan pilih tanggal Check-in kemudian tanggal Check-out.</p>
                             </div>
                         </div>
