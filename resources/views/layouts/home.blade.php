@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}"/>
     <title>@yield('title', 'The Emerald Sovereign — Luxury Sanctuary Hotel')</title>
     <meta name="description" content="@yield('meta_description', 'The Emerald Sovereign offers a serene luxury sanctuary with curated suites, private villas, and bespoke hospitality. Book your stay directly.')"/>
     <meta name="robots" content="@yield('meta_robots', 'index, follow')"/>

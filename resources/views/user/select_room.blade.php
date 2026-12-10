@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}"/>
     <title>Rooms &amp; Suites — The Emerald Sovereign</title>
     <meta name="description" content="Explore curated luxury suites and private villas at The Emerald Sovereign. Check availability and book your stay directly."/>
     <meta name="robots" content="index, follow"/>
