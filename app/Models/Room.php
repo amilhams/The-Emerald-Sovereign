@@ -27,7 +27,7 @@ class Room extends Model
 
     public function getImageUrlAttribute()
     {
-        return $this->roomType?->image_url ?: '/images/riverside.jpg';
+        return $this->roomType?->image_url ?: '/images/the-emerald-sovereign-riverside-villa.jpg';
     }
 
     /*

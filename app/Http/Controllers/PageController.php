@@ -68,7 +68,7 @@ class PageController extends Controller
                 'name'            => $type->name,
                 'price'           => $type->base_price,
                 'capacity'        => $type->capacity,
-                'image_url'       => $type->image_url ?? '/images/riverside.jpg',
+                'image_url'       => $type->image_url ?? '/images/the-emerald-sovereign-riverside-villa.jpg',
                 'stock'           => $totalUnits,
                 'available_stock' => $availableStock,
             ];
