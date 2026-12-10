@@ -126,7 +126,7 @@
             <!-- Suite 1 -->
             <div class="group">
                 <div class="overflow-hidden rounded-xl aspect-[3/4] mb-6 relative">
-                    <img alt="Forest View Suite" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{asset('images/canopy.jpg')}}"/>
+                    <img alt="Forest View Suite" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{asset('images/the-emerald-sovereign-canopy-suite.jpg')}}"/>
                     
                 </div>
                 <h3 class="text-2xl font-bold text-primary mb-2">The Canopy Suite</h3>
@@ -154,7 +154,7 @@
             <!-- Suite 3 -->
             <div class="group">
                 <div class="overflow-hidden rounded-xl aspect-[3/4] mb-6 relative">
-                    <img alt="Riverside Lodge" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ asset('images/riverside.jpg') }}"/>
+                    <img alt="Riverside Lodge" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ asset('images/the-emerald-sovereign-riverside-villa.jpg') }}"/>
                     
                 </div>
                 <h3 class="text-2xl font-bold text-primary mb-2">Riverside Lodge</h3>
@@ -289,16 +289,16 @@
         </div>
         <div class="grid grid-cols-1 md:grid-cols-12 md:grid-rows-2 gap-4 md:h-[800px]">
             <div class="col-span-8 row-span-1 rounded-xl overflow-hidden relative">
-                <img alt="Indoor Lounge" class="w-full h-full object-cover" src="{{ asset('images/gallery_1.jpg') }}"/>
+                <img alt="Indoor Lounge" class="w-full h-full object-cover" src="{{ asset('images/the-emerald-sovereign-luxury-suite-interior.jpg') }}"/>
             </div>
             <div class="col-span-4 row-span-2 rounded-xl overflow-hidden relative">
-                <img alt="Outdoor View" class="w-full h-full object-cover" src="{{ asset('images/gallery_2.jpg') }}"/>
+                <img alt="Outdoor View" class="w-full h-full object-cover" src="{{ asset('images/the-emerald-sovereign-sanctuary-lounge.jpg') }}"/>
             </div>
             <div class="col-span-4 row-span-1 rounded-xl overflow-hidden relative">
-                <img alt="Fine Dining" class="w-full h-full object-cover" src="{{ asset('images/gallery_3.jpg') }}"/>
+                <img alt="Fine Dining" class="w-full h-full object-cover" src="{{ asset('images/the-emerald-sovereign-resort-pool.jpg') }}"/>
             </div>
             <div class="col-span-4 row-span-1 rounded-xl overflow-hidden relative">
-                <img alt="Infinity Pool" class="w-full h-full object-cover" src="{{ asset('images/gallery_4.jpg') }}"/>
+                <img alt="Infinity Pool" class="w-full h-full object-cover" src="{{ asset('images/the-emerald-sovereign-private-terrace.jpg') }}"/>
             </div>
         </div>
     </div>

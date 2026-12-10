@@ -17,6 +17,54 @@ use App\Http\Controllers\OperationsAdminController;
 Route::get('/', [PageController::class, 'index'])->name('home');
 Route::get('/rooms', [PageController::class, 'rooms'])->name('rooms.index');
 
+Route::get('/sitemap.xml', function () {
+    $lastmod = now()->toW3cString();
+
+    $urls = [
+        [
+            'loc' => url('/'),
+            'lastmod' => $lastmod,
+            'changefreq' => 'daily',
+            'priority' => '1.0',
+            'images' => [
+                ['loc' => asset('images/canopy.jpg'), 'title' => 'The Emerald Sovereign — Luxury Sanctuary Hotel'],
+                ['loc' => asset('images/riverside.jpg'), 'title' => 'The Emerald Sovereign — Riverside View'],
+            ],
+        ],
+        [
+            'loc' => url('/rooms'),
+            'lastmod' => $lastmod,
+            'changefreq' => 'daily',
+            'priority' => '0.9',
+            'images' => [
+                ['loc' => asset('images/gallery_1.jpg'), 'title' => 'Curated Suites & Private Villas'],
+                ['loc' => asset('images/gallery_2.jpg'), 'title' => 'Luxury Hotel Room Interior'],
+            ],
+        ],
+    ];
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' . "\n";
+    $xml .= '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+    foreach ($urls as $u) {
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>' . htmlspecialchars($u['loc'], ENT_XML1, 'UTF-8') . "</loc>\n";
+        $xml .= '    <lastmod>' . $u['lastmod'] . "</lastmod>\n";
+        $xml .= '    <changefreq>' . $u['changefreq'] . "</changefreq>\n";
+        $xml .= '    <priority>' . $u['priority'] . "</priority>\n";
+        foreach ($u['images'] as $img) {
+            $xml .= "    <image:image>\n";
+            $xml .= '      <image:loc>' . htmlspecialchars($img['loc'], ENT_XML1, 'UTF-8') . "</image:loc>\n";
+            $xml .= '      <image:title>' . htmlspecialchars($img['title'], ENT_XML1, 'UTF-8') . "</image:title>\n";
+            $xml .= "    </image:image>\n";
+        }
+        $xml .= "  </url>\n";
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200)->header('Content-Type', 'application/xml');
+})->name('sitemap');
+
 /*
 |--------------------------------------------------------------------------
 | Customer Routes — Booking & Status

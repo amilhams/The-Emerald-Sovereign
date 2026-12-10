@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /rooms
+Disallow: /admin
+Disallow: /receptionist
+Disallow: /booking
+Disallow: /api/
+
+Sitemap: /sitemap.xml

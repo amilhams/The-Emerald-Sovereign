@@ -77,7 +77,7 @@
         <div class="p-5 sm:p-8 md:p-10 border-b border-outline-variant/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 w-full md:w-auto">
                 <div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
-                    <img class="w-full h-full object-cover" src="{{ $booking->room->roomType->image_url ?? $booking->room->image_url ?? '/images/riverside.jpg' }}"/>
+                    <img class="w-full h-full object-cover" src="{{ $booking->room->roomType->image_url ?? $booking->room->image_url ?? '/images/the-emerald-sovereign-riverside-villa.jpg' }}"/>
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">

@@ -94,7 +94,7 @@
         <div class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
             <!-- Visual Side -->
             <div class="hidden md:block relative min-h-[600px]">
-                <img class="absolute inset-0 w-full h-full object-cover" alt="Luxurious estate interior" src="{{ asset('images/gallery_1.jpg') }}"/>
+                <img class="absolute inset-0 w-full h-full object-cover" alt="Luxurious estate interior" src="{{ asset('images/the-emerald-sovereign-luxury-suite-interior.jpg') }}"/>
                 <div class="absolute inset-0 bg-primary-container/20 backdrop-multiply"></div>
                 <div class="absolute bottom-12 left-12 right-12 text-on-primary">
                     <p class="font-display italic text-2xl mb-2 opacity-90">"The art of living well is the art of being present."</p>

@@ -89,7 +89,7 @@
             <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                 <div class="w-full sm:w-28 h-24 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
                     <img class="w-full h-full object-cover" 
-                         src="{{ $booking->room->roomType->image_url ?? $booking->room->image_url ?? '/images/riverside.jpg' }}" 
+                         src="{{ $booking->room->roomType->image_url ?? $booking->room->image_url ?? '/images/the-emerald-sovereign-riverside-villa.jpg' }}" 
                          alt="{{ $booking->room->roomType->name ?? 'Sanctum' }}"/>
                 </div>
                 <div class="flex-grow space-y-2">

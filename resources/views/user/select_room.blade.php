@@ -3,7 +3,20 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Book Your Stay | The Sanctuary</title>
+    <title>Rooms &amp; Suites — The Emerald Sovereign</title>
+    <meta name="description" content="Explore curated luxury suites and private villas at The Emerald Sovereign. Check availability and book your stay directly."/>
+    <meta name="robots" content="index, follow"/>
+    <link rel="canonical" href="{{ url('/rooms') }}"/>
+    <meta property="og:site_name" content="The Emerald Sovereign"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content="Rooms &amp; Suites — The Emerald Sovereign"/>
+    <meta property="og:description" content="Explore curated luxury suites and private villas at The Emerald Sovereign. Check availability and book your stay directly."/>
+    <meta property="og:url" content="{{ url('/rooms') }}"/>
+    <meta property="og:image" content="{{ asset('images/the-emerald-sovereign-luxury-suite-interior.jpg') }}"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content="Rooms &amp; Suites — The Emerald Sovereign"/>
+    <meta name="twitter:description" content="Explore curated luxury suites and private villas at The Emerald Sovereign. Check availability and book your stay directly."/>
+    <meta name="twitter:image" content="{{ asset('images/the-emerald-sovereign-luxury-suite-interior.jpg') }}"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
