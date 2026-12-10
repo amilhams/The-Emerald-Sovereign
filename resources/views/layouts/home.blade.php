@@ -22,11 +22,10 @@
     <meta name="twitter:description" content="@yield('meta_description', 'The Emerald Sovereign offers a serene luxury sanctuary with curated suites, private villas, and bespoke hospitality. Book your stay directly.')"/>
     <meta name="twitter:image" content="@yield('og_image', asset('images/the-emerald-sovereign-canopy-suite.jpg'))"/>
 
-    @section('structured_data')
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
-        "@type": "Hotel",
+        "@@context": "https://schema.org",
+        "@@type": "Hotel",
         "name": "The Emerald Sovereign",
         "description": "The Emerald Sovereign offers a serene luxury sanctuary with curated suites, private villas, and bespoke hospitality.",
         "url": "{{ url('/') }}",
@@ -34,7 +33,6 @@
         "priceRange": "$$$"
     }
     </script>
-    @show
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
