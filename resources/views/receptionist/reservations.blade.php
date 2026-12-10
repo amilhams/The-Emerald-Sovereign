@@ -3,25 +3,25 @@
 @section('title', 'Daftar Reservasi | Receptionist Desk')
 
 @section('content')
-<main class="flex-1 flex flex-col h-screen overflow-y-auto bg-[#fbf9f5]">
+<main class="flex-1 flex flex-col min-h-screen lg:h-screen overflow-y-auto bg-[#fbf9f5]">
     <!-- Top Header -->
-    <header class="h-20 bg-white/80 backdrop-blur-md border-b border-[#e4e2de] px-8 flex items-center justify-between sticky top-0 z-20">
+    <header class="min-h-[5rem] py-3 bg-white/80 backdrop-blur-md border-b border-[#e4e2de] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sticky top-0 z-20">
         <div>
-            <h1 class="text-xl font-bold font-['Manrope'] text-[#082717] flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold font-['Manrope'] text-[#082717] flex items-center gap-2">
                 <span class="material-symbols-outlined text-[#3b6847]">book_online</span>
                 Reservations &amp; Check-In / Check-Out
             </h1>
             <p class="text-xs text-[#727972]">Kelola seluruh reservasi, verifikasi identitas, dan aktivitas kedatangan / kepulangan tamu</p>
         </div>
-        <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#c8ebd1]/40 text-[#082717] border border-[#c8ebd1]">
+        <div class="flex items-center gap-3 self-start sm:self-auto">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#c8ebd1]/40 text-[#082717] border border-[#c8ebd1] whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-[#3b6847]"></span>
                 Total {{ number_format($bookings->total()) }} Reservasi
             </span>
         </div>
     </header>
 
-    <div class="p-8 space-y-6">
+    <div class="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
         @if(session('success'))
             <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
@@ -70,9 +70,81 @@
             </form>
         </div>
 
-        <!-- Reservations Table -->
+        <!-- Reservations Table / Mobile Cards -->
         <div class="bg-white rounded-2xl border border-[#e4e2de] shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
+            <!-- Mobile & Tablet Card View -->
+            <div class="lg:hidden divide-y divide-[#e4e2de]">
+                @forelse($bookings as $booking)
+                <div class="p-4 space-y-3 hover:bg-[#fbf9f5]/70 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <a href="{{ route('receptionist.reservation.show', $booking->id) }}" class="font-mono font-bold text-sm text-[#082717] hover:underline">
+                                #{{ $booking->booking_code }}
+                            </a>
+                            <p class="text-[11px] text-[#727972]">{{ $booking->created_at->format('d M Y, H:i') }}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide whitespace-nowrap
+                            @if($booking->status === 'confirmed') bg-emerald-100 text-emerald-800
+                            @elseif($booking->status === 'checked_in') bg-blue-100 text-blue-800
+                            @elseif($booking->status === 'checked_out') bg-gray-100 text-gray-700
+                            @elseif($booking->status === 'pending_payment') bg-amber-100 text-amber-800
+                            @else bg-red-100 text-red-800 @endif">
+                            {{ str_replace('_', ' ', $booking->status) }}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs bg-[#fbf9f5] p-3 rounded-xl border border-[#e4e2de]/60">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-[#727972] font-semibold">Tamu</p>
+                            <p class="font-semibold text-[#1b1c1a] truncate">{{ $booking->customer_name }}</p>
+                            <p class="text-[11px] text-[#727972] truncate">{{ $booking->customer_email }}</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-[#727972] font-semibold">Kamar</p>
+                            <p class="font-semibold text-[#082717] truncate">{{ $booking->room->roomType->name ?? '-' }}</p>
+                            <p class="text-[11px] text-[#727972]">Unit: {{ $booking->room->room_number ?? '-' }}</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-[#727972] font-semibold">Menginap</p>
+                            <p class="font-medium text-[#1b1c1a]">{{ \Carbon\Carbon::parse($booking->check_in_date)->format('d M') }} - {{ \Carbon\Carbon::parse($booking->check_out_date)->format('d M Y') }}</p>
+                            <p class="text-[11px] text-[#727972]">{{ $booking->total_nights }} Malam</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-[#727972] font-semibold">Tagihan</p>
+                            <p class="font-bold text-[#082717]">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</p>
+                            <p class="text-[11px] {{ $booking->isPaid() ? 'text-emerald-700 font-semibold' : 'text-amber-700' }}">
+                                {{ $booking->isPaid() ? 'Lunas' : 'Belum Lunas' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <a href="{{ route('receptionist.reservation.show', $booking->id) }}" class="flex-1 py-2 px-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                            Detail
+                        </a>
+                        @if($booking->isConfirmed())
+                        <a href="{{ route('receptionist.reservation.show', $booking->id) }}#actions" class="flex-1 py-2 px-3 bg-[#082717] text-[#bcefc5] rounded-xl text-xs font-bold hover:bg-[#1f3d2b] transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <span class="material-symbols-outlined text-[16px]">key</span>
+                            Check-In
+                        </a>
+                        @elseif($booking->isCheckedIn())
+                        <a href="{{ route('receptionist.reservation.show', $booking->id) }}#actions" class="flex-1 py-2 px-3 bg-amber-600 text-white rounded-xl text-xs font-bold hover:bg-amber-700 transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <span class="material-symbols-outlined text-[16px]">logout</span>
+                            Check-Out
+                        </a>
+                        @endif
+                    </div>
+                </div>
+                @empty
+                <div class="p-8 text-center text-xs text-gray-500 italic">
+                    Tidak ada data reservasi yang sesuai dengan pencarian Anda.
+                </div>
+                @endforelse
+            </div>
+
+            <!-- Desktop Table View -->
+            <div class="hidden lg:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-[#f5f3ef] border-b border-[#e4e2de] text-[#424843] uppercase tracking-wider font-bold">
