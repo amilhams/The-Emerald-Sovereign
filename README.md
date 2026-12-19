@@ -4,6 +4,16 @@ Aplikasi web pemesanan hotel mewah (**The Emerald Sovereign**) yang dibangun den
 
 **Live Demo:** [https://www.emeraldsovereign.biz.id/](https://www.emeraldsovereign.biz.id/)
 
+## Kontributor
+
+| Nama                   | Kontribusi                                                                                                                                                                                                                                                                                             |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Achmad Satrio**      | Pengembangan fitur pembatalan (cancellation), aturan pembatalan & kelayakan refund, proses pengajuan & pencatatan refund, fitur reschedule & validasi ketersediaan kamar, integrasi status reservasi dengan pembayaran, pengujian skenario, serta pengujian akhir (bersama).                           |
+| **Fatimah Az-Zahra**   | Integrasi layanan email otomatis, pembuatan template email (konfirmasi reservasi/pembayaran, pembatalan, reschedule), pencatatan check-in/check-out & pembaruan status reservasi di admin, perbaikan download kwitansi & invoice PDF, pengujian email & administrasi, serta pengujian akhir (bersama). |
+| **Muhammad Nur Ilham** | Analisis database & alur reservasi, perancangan alur & status transaksi, integrasi payment gateway Midtrans (pembuatan transaksi & callback/webhook), pengujian pembayaran (berhasil/gagal/pending), hosting dan deployment pada domain, serta pengujian akhir (bersama).                              |
+| **Nasywa Gita Amelia** | Integrasi layanan email otomatis, pembuatan template email (konfirmasi reservasi/pembayaran, pembatalan, reschedule), pencatatan check-in/check-out & pembaruan status reservasi di admin, perbaikan download kwitansi & invoice PDF, pengujian email & administrasi, serta pengujian akhir (bersama). |
+| **Rakha Aufar Ayyasy** | Pengembangan fitur pembatalan (cancellation), aturan pembatalan & kelayakan refund, proses pengajuan & pencatatan refund, fitur reschedule & validasi ketersediaan kamar, integrasi status reservasi dengan pembayaran, pengujian skenario, serta pengujian akhir (bersama).                           |
+
 ## Fitur Utama
 
 ### 1. Customer (Publik & Tamu)
@@ -135,17 +145,3 @@ Aplikasi web pemesanan hotel mewah (**The Emerald Sovereign**) yang dibangun den
 - Hosting dan deployment pada domain.
 - Finalisasi sistem dan dokumentasi pengujian.
 - **Output:** Seluruh fitur terintegrasi, teruji, dan siap digunakan.
-
-## Kontributor
-
-| Nama                   | Kontribusi                                                                                                                                                                                                                                                                                             |
-| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Achmad Satrio**      | Pengembangan fitur pembatalan (cancellation), aturan pembatalan & kelayakan refund, proses pengajuan & pencatatan refund, fitur reschedule & validasi ketersediaan kamar, integrasi status reservasi dengan pembayaran, pengujian skenario, serta pengujian akhir (bersama).                           |
-| **Fatimah Az-Zahra**   | Integrasi layanan email otomatis, pembuatan template email (konfirmasi reservasi/pembayaran, pembatalan, reschedule), pencatatan check-in/check-out & pembaruan status reservasi di admin, perbaikan download kwitansi & invoice PDF, pengujian email & administrasi, serta pengujian akhir (bersama). |
-| **Muhammad Nur Ilham** | Analisis database & alur reservasi, perancangan alur & status transaksi, integrasi payment gateway Midtrans (pembuatan transaksi & callback/webhook), pengujian pembayaran (berhasil/gagal/pending), hosting dan deployment pada domain, serta pengujian akhir (bersama).                              |
-| **Nasywa Gita Amelia** | Integrasi layanan email otomatis, pembuatan template email (konfirmasi reservasi/pembayaran, pembatalan, reschedule), pencatatan check-in/check-out & pembaruan status reservasi di admin, perbaikan download kwitansi & invoice PDF, pengujian email & administrasi, serta pengujian akhir (bersama). |
-| **Rakha Aufar Ayyasy** | Pengembangan fitur pembatalan (cancellation), aturan pembatalan & kelayakan refund, proses pengajuan & pencatatan refund, fitur reschedule & validasi ketersediaan kamar, integrasi status reservasi dengan pembayaran, pengujian skenario, serta pengujian akhir (bersama).                           |
-
-## Lisensi
-
-Proyek ini menggunakan lisensi [MIT](LICENSE).
